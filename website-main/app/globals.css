@@ -1,0 +1,27 @@
+@import "tailwindcss";  /* v4 entry point */
+
+/* Global */
+/*
+  Responsive root font-size so 100% zoom looks closer to 125% on large screens.
+  Uses clamp(min, preferred, max) to increase the base rem size progressively on wider viewports.
+  This scales all rem-based Tailwind utilities (text sizes, spacing, etc.) without changing many classes.
+*/
+html {
+  /* min 16px on very small screens, grows with viewport, max 20px on very large screens */
+  font-size: clamp(16px, 0.8rem + 1.2vw, 20px);
+  scroll-behavior: smooth;
+}
+
+/* Custom utilities */
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  .flow-underline {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    background-size: 0% 2px;
+    transition: background-size .35s ease;
+  }
+  .flow-underline:hover { background-size: 100% 2px; }
+}
