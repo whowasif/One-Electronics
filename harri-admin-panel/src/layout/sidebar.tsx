@@ -41,14 +41,14 @@ export default function Sidebar({sideMenu,setSideMenu}:IProps) {
         <div className="flex flex-col justify-between h-full">
           <div >
 
-            <div className="py-4 pb-8 px-8 border-b border-gray h-[78px]">
-              <Link href="/dashboard">
+            <div className="py-4 pb-8 px-8 border-b border-gray h-[78px] flex items-center">
+              <Link href="/dashboard" className="inline-flex items-center" aria-label="Admin home">
                 <Image
-                  className="w-[140px]"
-                  width={140}
-                  height={43}
-                  src="/main logo.svg"
-                  alt="logo"
+                  className="w-[160px] h-auto"
+                  width={200}
+                  height={60}
+                  src="/header logo.png"
+                  alt="One Electronics Admin Logo"
                   priority
                 />
               </Link>

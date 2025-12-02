@@ -8,6 +8,8 @@ import { Menu, Search } from "@/svg";
 import { RootState } from "@/redux/store";
 import default_user from "@assets/img/users/user-10.jpg";
 import NotificationArea from "./component/notification-area";
+import NotificationBell from "@/app/components/NotificationBell";
+import { fetchAdminNotifications } from "@/app/lib/fetchNotifications";
 import { userLoggedOut } from "@/redux/auth/authSlice";
 
 // prop type
@@ -88,12 +90,10 @@ const Header = ({ setSideMenu }: IProps) => {
               </button>
             </div>
             <div className="relative">
-              {/* notification area start */}
-              <NotificationArea
-                nRef={nRef}
-                notificationOpen={notificationOpen}
-                handleNotificationOpen={handleNotificationOpen}
-              />
+              {/* notification area start - replaced plain button with real component */}
+              <div ref={nRef} className="flex items-center">
+                <NotificationBell fetchNotifications={fetchAdminNotifications} />
+              </div>
               {/* notification area end */}
             </div>
             <div

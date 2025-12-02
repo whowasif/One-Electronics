@@ -47,6 +47,15 @@ export default function Footer() {
                 Back to top
               </a>
             </div>
+            <div className="mt-6">
+              <Image
+                src="/qr code.jpg"
+                alt="One Electronics QR Code"
+                width={140}
+                height={140}
+                className="w-28 h-28 md:w-32 md:h-32 object-contain"
+              />
+            </div>
           </div>
           
           <div>
@@ -93,8 +102,29 @@ export default function Footer() {
                 {contactInfo?.factory || "Plot A-17, Industrial Zone\nGazipur, Bangladesh"}
               </p>
             </Reveal>
+            <div className="mt-4">
+              <a href="tel:09611677820">
+                <Image
+                  src="/hotline.png"
+                  alt="Hotline 09611677820"
+                  width={260}
+                  height={120}
+                  className="w-full max-w-xs md:max-w-sm object-contain cursor-pointer"
+                />
+              </a>
+            </div>
           </div>
         </footer>
+
+        <div className="relative z-10 flex justify-center pb-10 px-6">
+          <Image
+            src="/footer pic.png"
+            alt="One Group One Electronics"
+            width={480}
+            height={140}
+            className="w-full max-w-lg object-contain"
+          />
+        </div>
       </div>
     </section>
   );

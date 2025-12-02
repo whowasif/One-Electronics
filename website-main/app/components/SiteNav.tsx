@@ -1,7 +1,7 @@
 // app/components/SiteNav.tsx
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
@@ -61,6 +61,19 @@ function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
 
   const { contactInfo } = useContactInfo();
 
+  const drawerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleClick = (e: MouseEvent) => {
+      if (drawerRef.current && !drawerRef.current.contains(e.target as Node)) {
+        onClose();
+      }
+    };
+    document.addEventListener("mousedown", handleClick);
+    return () => document.removeEventListener("mousedown", handleClick);
+  }, [open, onClose]);
+
   // Some parsers have trouble with JSX member expressions like <motion.aside>.
   // Use a local alias to ensure compatibility across toolchains.
   const MotionAside = (motion as any).aside as any;
@@ -80,6 +93,7 @@ function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
 
   return (
     <MotionAside
+      ref={drawerRef as any}
       initial={{ x: '-100%', opacity: 0 }}
       animate={{ x: open ? 0 : '-100%', opacity: open ? 1 : 0 }}
       transition={{ type: "tween", duration: 0.25 }}
@@ -88,7 +102,7 @@ function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
       style={{ pointerEvents: open ? "auto" : "none" }}
     >
       <button data-first-focus onClick={onClose} aria-label="Close menu" className="mb-6 h-9 w-9 grid place-items-center rounded-md bg-white/10">✕</button>
-      <nav className="space-y-5 text-lg">
+      <nav className="space-y-5 text-base">
         {navItems.map((i) => (
           <Link key={i.href} href={i.href} className="block hover:text-[#ffde59] transition-colors">{i.label}</Link>
         ))}
@@ -122,8 +136,8 @@ function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
             </a>
           )}
         </div>
-      </div>
-    </MotionAside>
+        </div>
+      </MotionAside>
   );
 }
 
@@ -178,10 +192,13 @@ export default function SiteNav() {
           {/* CENTER: logo */}
           <Reveal>
             <Link href="/" className="pointer-events-auto flex-shrink-0" aria-label="Home">
-              <img
-                src="/main logo.svg"
+              <Image
+                src="/header logo.png"
                 alt="One Electronics Logo"
+                width={280}
+                height={80}
                 className="h-16 lg:h-20 w-auto max-h-16 min-w-[160px] flex-shrink-0"
+                priority
               />
             </Link>
           </Reveal>

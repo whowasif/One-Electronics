@@ -1,4 +1,5 @@
 import React from "react";
+import Image from "next/image";
 import { Order } from "@/types/order-amount-type";
 import dayjs from "dayjs";
 
@@ -8,16 +9,28 @@ type IPropType = {
 };
 
 const InvoicePrint = ({ orderData }: IPropType) => {
-  const total = orderData.cart.reduce((acc, curr) => acc + curr.price, 0);
-  const grand_total = total + orderData.shippingCost;
+  const subtotal = orderData.cart.reduce(
+    (acc, curr) => acc + curr.price * curr.orderQuantity,
+    0
+  );
+  const grand_total = subtotal + orderData.shippingCost;
   return (
     <>
       {/* top bar start */}
-      <div className="flex items-center justify-center flex-wrap px-8 mb-6 bg-white border-b border-slate-200 py-6 text-center">
-        <div className="relative">
-          <h3 className="font-normal mb-0">ThemePure</h3>
-          <p className="mb-0 text-tiny">Dhaka, Bangladesh</p>
-          <p className="mb-0 text-tiny">0123456789</p>
+      <div className="flex items-center justify-between flex-wrap px-8 mb-6 bg-white border-b border-slate-200 py-6">
+        <div className="flex items-center gap-4">
+          <Image
+            src="/header logo.png"
+            alt="One Electronics Logo"
+            width={220}
+            height={70}
+            className="h-12 w-auto"
+            priority
+          />
+        </div>
+        <div className="text-right text-sm">
+          <h3 className="font-semibold mb-1">One Electronics</h3>
+          <p className="mb-0 text-tiny">Long-Lasting Safety</p>
         </div>
       </div>
       {/* top bar end */}
@@ -86,7 +99,7 @@ const InvoicePrint = ({ orderData }: IPropType) => {
                       Subtotal
                     </td>
                     <td className="px-3 py-3 pt-6 font-normal text-[#55585B] text-end">
-                      ৳{total.toFixed(2)}
+                      ৳{subtotal.toFixed(2)}
                     </td>
                   </tr>
                   <tr className="bg-white border-b border-gray6 last:border-0 text-start mx-9">

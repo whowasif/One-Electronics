@@ -207,21 +207,7 @@ const OrderDetailsArea = ({ id }: { id: string }) => {
     // console.log('id', id);
   };
 
-  return (
-    <>
-      <div className="">{content}</div>
-      <div className="container grid px-6 mx-auto">
-        <div className="mb-4 mt-3 flex justify-between">
-          <button onClick={handlePrintReceipt} className="tp-btn px-5 py-2">
-            Print Invoice
-            <span className="ml-2">
-              <Invoice />
-            </span>
-          </button>
-        </div>
-      </div>
-    </>
-  );
+  return <div className="">{content}</div>;
 };
 
 export default OrderDetailsArea;
