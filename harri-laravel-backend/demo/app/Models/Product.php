@@ -12,8 +12,10 @@ class Product extends Model
     protected $table = 'products';
 
     protected $fillable = [
-        'name', 'description', 'category_id', 'price', 'brand', 'product_type', 'model', 'stock', 'image_url', 'image_public_id', 'specs',
-        'wattage', 'battery_capacity', 'switch_type', 'socket_type', 'features', 'coupon_id',
+        'name', 'description', 'category_id', 'price', 'brand', 'product_type', 'model', 'stock',
+        'image_url', 'image_public_id',
+        'video_url', 'video_public_id',
+        'specs', 'wattage', 'battery_capacity', 'switch_type', 'socket_type', 'features', 'coupon_id',
         'is_top_rated', 'is_best_selling', 'is_latest_product', 'is_featured'
     ];
 

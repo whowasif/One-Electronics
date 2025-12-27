@@ -10,6 +10,9 @@ const nextConfig = {
     ]
   },
   images: {
+    // Network-restricted environments may block remote image fetches.
+    // Disabling optimization prevents Next.js from fetching upstream images at runtime.
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: "https",

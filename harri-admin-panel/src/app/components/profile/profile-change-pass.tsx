@@ -15,7 +15,7 @@ const schema = Yup.object().shape({
   newPassword: Yup.string().required("New password is required").min(6, "Password must be at least 6 characters").label("New Password"),
   confirmPassword: Yup.string()
     .required("Please confirm your password")
-    .oneOf([Yup.ref("newPassword"), undefined], "Passwords must match")
+    .oneOf([Yup.ref("newPassword")], "Passwords must match")
     .label("Confirm Password"),
 });
 

@@ -122,6 +122,13 @@ class CategoryController extends BaseController
                 \Log::info('Category.cloudinary.skip', ['id' => $id, 'reason' => 'no_public_id']);
             }
 
+            // Delete any related spec template
+            try {
+                DB::table('category_spec_templates')->where('category_id', $id)->delete();
+            } catch (\Throwable $te) {
+                // ignore if table doesn't exist yet
+            }
+
             $deleted = DB::table('product_category')->where('id', $id)->delete();
 
             return response()->json([

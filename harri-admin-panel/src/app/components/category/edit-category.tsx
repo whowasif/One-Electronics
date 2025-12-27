@@ -41,7 +41,7 @@ const  EditCategory = ({ id }: { id: string }) => {
                 setImage={setCategoryImg}
                 default_img={categoryData?.img}
                 image={categoryImg}
-                publicId={categoryData?.picture_public_id}
+                publicId={categoryData?.picture_public_id ?? undefined}
                 baseUrl={process.env.NEXT_PUBLIC_API_BASE_URL || ""}
                 onDeleted={async () => {
                   // Persist clearing on backend

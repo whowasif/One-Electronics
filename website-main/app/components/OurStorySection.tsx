@@ -24,11 +24,11 @@ export default function OurStorySection({
   ctaHref = "/our-story",
 }: Props) {
   return (
-    <section className={`${jakarta.className} relative`}>
-      <div className="max-w-7xl mx-auto px-6 py-16 md:py-24">
-        <div className="grid md:grid-cols-[1.1fr_1.4fr] gap-8 items-stretch">
+    <section className={`${jakarta.className} relative w-full overflow-hidden`}>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16 md:py-24">
+        <div className="grid grid-cols-1 md:grid-cols-[1.1fr_1.4fr] gap-6 sm:gap-8 items-stretch">
           {/* Left: Image card */}
-          <div className="relative rounded-2xl overflow-hidden shadow-xl ring-1 ring-black/10">
+          <div className="relative rounded-2xl overflow-hidden shadow-xl ring-1 ring-black/10 min-h-[300px] sm:min-h-[400px]">
             <Image
               src={imageSrc}
               alt="Our Story"
@@ -40,22 +40,22 @@ export default function OurStorySection({
           </div>
 
           {/* Right: soft gray panel */}
-          <div className="relative rounded-2xl bg-neutral-200/70 ring-1 ring-black/10 px-6 md:px-10 py-10 md:py-14">
-            <p className="text-sm tracking-[0.18em] text-[#d14f1f] font-semibold">
+          <div className="relative rounded-2xl bg-neutral-200/70 ring-1 ring-black/10 px-5 sm:px-6 md:px-10 py-8 sm:py-10 md:py-14">
+            <p className="text-xs sm:text-sm tracking-[0.18em] text-[#d14f1f] font-semibold">
               {eyebrow}
             </p>
             <h2
-              className={`mt-3 text-3xl md:text-5xl leading-tight font-semibold whitespace-pre-line ${fraunces.className}`}
+              className={`mt-3 text-2xl sm:text-3xl md:text-5xl leading-tight font-semibold whitespace-pre-line ${fraunces.className}`}
             >
               {title}
             </h2>
-            <p className="mt-5 text-neutral-700 max-w-2xl">
+            <p className="mt-4 sm:mt-5 text-sm sm:text-base text-neutral-700 max-w-2xl">
               {body}
             </p>
 
             <a
               href={ctaHref}
-              className="mt-8 inline-flex w-max rounded-xl bg-[#d14f1f] px-6 py-3 text-white font-medium shadow-sm hover:brightness-105 active:translate-y-px transition"
+              className="mt-6 sm:mt-8 inline-flex w-max rounded-xl bg-[#d14f1f] px-5 sm:px-6 py-2.5 sm:py-3 text-sm sm:text-base text-white font-medium shadow-sm hover:brightness-105 active:translate-y-px transition"
             >
               {ctaText}
             </a>

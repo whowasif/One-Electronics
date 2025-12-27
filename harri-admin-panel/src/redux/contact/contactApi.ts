@@ -2,10 +2,23 @@ import { apiSlice } from "../api/apiSlice";
 
 interface IContactInfo {
   id?: number;
+  // Legacy/simple fields (public site)
   phone?: string;
   email?: string;
   address?: string;
   map_embed?: string;
+
+  // Admin contact settings (used in ContactManagement)
+  head_quarter?: string;
+  factory?: string;
+  emails?: string;
+  phones?: string;
+  business_hours?: string;
+  address_coordinate?: string;
+  insta?: string;
+  fb?: string;
+  youtube?: string;
+  linkedin?: string;
 }
 
 interface IMessage {

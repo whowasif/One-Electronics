@@ -48,17 +48,17 @@ export default function ContactPage() {
   const coords = parseCoordinates(contactInfo?.address_coordinate);
 
   return (
-    <main className={`${jakarta.className} w-full text-[#191919] bg-white`}>
+    <main className={`${jakarta.className} w-full min-w-0 text-[#191919] bg-white overflow-x-hidden`}>
       <SiteNav />
       
       {/* Hero Section */}
-      <section className="relative bg-gradient-to-br from-[#ffde59] to-[#ffc700] overflow-hidden">
-        <div className="max-w-7xl mx-auto px-6 pt-32 pb-20 md:pt-40 md:pb-28">
+      <section className="relative bg-gradient-to-br from-[#ffde59] to-[#ffc700] overflow-hidden w-full">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-24 pb-16 sm:pt-32 sm:pb-20 md:pt-40 md:pb-28">
           <Reveal>
-            <h1 className={`${fraunces.className} text-5xl md:text-7xl font-bold tracking-tight`}>
+            <h1 className={`${fraunces.className} text-4xl sm:text-5xl md:text-7xl font-bold tracking-tight`}>
               Contact Us
             </h1>
-            <p className="mt-6 text-xl md:text-2xl text-neutral-800 max-w-3xl">
+            <p className="mt-4 sm:mt-6 text-lg sm:text-xl md:text-2xl text-neutral-800 max-w-3xl">
               We'd love to hear from you.
             </p>
           </Reveal>
@@ -66,14 +66,14 @@ export default function ContactPage() {
       </section>
 
       {/* Contact Section */}
-      <section className="py-20 md:py-28 bg-white">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="grid md:grid-cols-2 gap-12">
+      <section className="py-16 sm:py-20 md:py-28 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <div className="grid md:grid-cols-2 gap-8 sm:gap-12">
             {/* Contact Form */}
             <Reveal>
-              <div className="bg-[#ffde59] p-8 md:p-12 rounded-2xl">
-                <h2 className={`${fraunces.className} text-3xl font-semibold mb-8`}>Send us a Message</h2>
-                <form onSubmit={handleSubmit} className="space-y-6">
+              <div className="bg-[#ffde59] p-6 sm:p-8 md:p-12 rounded-2xl">
+                <h2 className={`${fraunces.className} text-2xl sm:text-3xl font-semibold mb-6 sm:mb-8`}>Send us a Message</h2>
+                <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
                   <div>
                     <label className="block text-sm font-medium mb-2">Name *</label>
                     <input

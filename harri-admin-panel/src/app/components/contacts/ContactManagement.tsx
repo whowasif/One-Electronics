@@ -13,7 +13,7 @@ const ContactManagement = () => {
   const { data: messagesData, isLoading: loadingMessages } = useGetMessagesQuery();
   const [upsertContact, { isLoading: saving }] = useUpsertContactInfoMutation();
   const [deleteMessage] = useDeleteMessageMutation();
-  const contact = contactData?.data || contactData || {};
+  const contact: any = (contactData as any)?.data ?? contactData ?? {};
   const messages = (messagesData?.messages || messagesData?.data || []) as any[];
 
   const [form, setForm] = useState({
@@ -164,7 +164,7 @@ const ContactManagement = () => {
       <div className="bg-white rounded-lg shadow-sm border border-gray-200">
         <div className="px-6 py-5 border-b border-gray-200">
           <h2 className="text-xl font-semibold text-gray-800">Contact Information Settings</h2>
-          <p className="mt-1 text-sm text-gray-500">Manage your organization's contact details and social media links</p>
+          <p className="mt-1 text-sm text-gray-500">Manage your organization&apos;s contact details and social media links</p>
         </div>
         
         <div className="p-6">

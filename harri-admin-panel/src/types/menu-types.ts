@@ -1,6 +1,8 @@
+import type { ReactElement } from "react";
+
 export interface ISidebarMenus {
   id: number;
-  icon: () => JSX.Element;
+  icon: () => ReactElement;
   link: string;
   title: string;
   subMenus?: {

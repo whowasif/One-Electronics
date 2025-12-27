@@ -1,6 +1,7 @@
 "use client"
 import React,{useEffect} from 'react';
 import ReactSelect from "react-select";
+import type { SingleValue } from "react-select";
 
 // prop type 
 type IPropType = {
@@ -8,6 +9,8 @@ type IPropType = {
   default_value?:string;
   setRole?:React.Dispatch<React.SetStateAction<string>>;
 }
+
+type RoleOption = { value: string | number; label: string };
 const AdminRole = ({handleChange,default_value,setRole}:IPropType) => {
   useEffect(() => {
     if(default_value && setRole){
@@ -16,7 +19,7 @@ const AdminRole = ({handleChange,default_value,setRole}:IPropType) => {
   },[default_value, setRole])
   return (
     <ReactSelect
-    onChange={(value) => handleChange(value?.value)}
+    onChange={(value: SingleValue<RoleOption>) => handleChange(value?.value)}
     defaultValue={
       default_value
         ? {

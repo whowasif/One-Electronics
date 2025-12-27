@@ -2,14 +2,24 @@
 
 /* Global */
 /*
-  Responsive root font-size so 100% zoom looks closer to 125% on large screens.
-  Uses clamp(min, preferred, max) to increase the base rem size progressively on wider viewports.
-  This scales all rem-based Tailwind utilities (text sizes, spacing, etc.) without changing many classes.
+  Fixed font-size for consistent appearance across all displays.
+  16px is the standard base that ensures identical rendering everywhere.
 */
 html {
-  /* min 16px on very small screens, grows with viewport, max 20px on very large screens */
-  font-size: clamp(16px, 0.8rem + 1.2vw, 20px);
+  font-size: 16px;
   scroll-behavior: smooth;
+  overflow-x: hidden;
+  width: 100%;
+}
+
+body {
+  overflow-x: hidden;
+  width: 100%;
+  min-width: 0;
+}
+
+* {
+  box-sizing: border-box;
 }
 
 /* Custom utilities */

@@ -35,6 +35,12 @@ export interface IProduct {
 export interface ProductResponse {
   success: boolean;
   data: IProduct[];
+  diagnostic?: {
+    duration_ms?: number;
+    product_count?: number;
+    anomaly_count?: number;
+    [key: string]: any;
+  };
 }
 
 // IAddProduct

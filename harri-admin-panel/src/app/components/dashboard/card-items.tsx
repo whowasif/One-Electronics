@@ -1,6 +1,6 @@
 "use client";
 import React from "react";
-import { MonthSales, Received, Sales, TotalOrders } from "@/svg";
+import { MonthSales, Received, Sales, TotalOrders, Products } from "@/svg";
 import { useGetAdminDashboardQuery } from "@/redux/order/orderApi";
 import ErrorMsg from "../common/error-msg";
 
@@ -48,11 +48,12 @@ const CardItems = () => {
   }
 
   if (!isLoading && !isError) {
+    const deliveredSales = data?.summary.deliveredRevenue ?? data?.summary.totalRevenue ?? 0;
     content = (
       <>
         <CardItem
-          title="Total Revenue"
-          amount={(data?.summary.totalRevenue ?? 0).toFixed(2)}
+          title="Delivered Sales"
+          amount={deliveredSales.toFixed(2)}
           icon={<Sales />}
           clr=""
           clr2="bg-success"
@@ -72,6 +73,20 @@ const CardItems = () => {
           clr2="bg-info"
         />
         <CardItem
+          title="Total Products"
+          amount={data?.summary.totalProducts ?? 0}
+          icon={<Products />}
+          clr=""
+          clr2="bg-slate-700"
+        />
+        <CardItem
+          title="Total Stock Units"
+          amount={data?.summary.totalStockUnits ?? 0}
+          icon={<Products />}
+          clr=""
+          clr2="bg-slate-500"
+        />
+        <CardItem
           title="Customers"
           amount={data?.summary.totalCustomers ?? 0}
           icon={<Received />}
@@ -83,7 +98,7 @@ const CardItems = () => {
   }
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6 mb-6">
+    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6 gap-6 mb-6">
       {content}
     </div>
   );

@@ -11,14 +11,11 @@ const CouponArea = () => {
     errors,
     handleSubmit,
     isSubmitted,
-    logo,
     openSidebar,
     register,
     setIsSubmitted,
-    setLogo,
     setOpenSidebar,
     control,
-    setSelectProductType,
   } = useCouponSubmit();
   const [searchValue,setSearchValue] = useState<string>("");
   // handle search value
@@ -67,8 +64,6 @@ const CouponArea = () => {
         propsItems={{
           openSidebar,
           setOpenSidebar,
-          setLogo,
-          logo,
           handleCouponSubmit,
           handleSubmit,
           register,
@@ -76,7 +71,6 @@ const CouponArea = () => {
           isSubmitted,
           setIsSubmitted,
           control,
-          setSelectProductType,
         }}
       />
       {/* coupon offcanvas end */}

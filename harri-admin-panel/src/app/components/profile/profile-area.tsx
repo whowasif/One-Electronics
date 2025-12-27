@@ -13,7 +13,6 @@ const ProfileArea = () => {
     <>
       <div className="bg-white rounded-md pt-10 mb-10">
         <ProfileImage 
-          updateData={updateData}
           pendingPreview={pendingPreview}
           onPick={(file, preview) => {
             setPendingFile(file);

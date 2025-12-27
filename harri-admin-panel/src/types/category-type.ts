@@ -26,6 +26,7 @@ export interface IAddCategory {
 export interface CategoryRes {
   _id: string;
   img?: string;
+  picture_public_id?: string | null;
   description?: string;
   parent: string;
   children: string[];

@@ -10,17 +10,17 @@ const fraunces = Fraunces({ subsets: ["latin"], weight: ["400","600","700"], dis
 
 export default function SustainabilityPage() {
   return (
-    <main className={`${jakarta.className} w-full text-[#191919] bg-white`}>
+    <main className={`${jakarta.className} w-full min-w-0 text-[#191919] bg-white overflow-x-hidden`}>
       <SiteNav />
       
       {/* Hero Section */}
-      <section className="relative bg-gradient-to-br from-[#ffde59] to-[#ffc700] overflow-hidden">
-        <div className="max-w-7xl mx-auto px-6 pt-32 pb-20 md:pt-40 md:pb-28">
+      <section className="relative bg-gradient-to-br from-[#ffde59] to-[#ffc700] overflow-hidden w-full">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-24 pb-16 sm:pt-32 sm:pb-20 md:pt-40 md:pb-28">
           <Reveal>
-            <h1 className={`${fraunces.className} text-5xl md:text-7xl font-bold tracking-tight`}>
+            <h1 className={`${fraunces.className} text-4xl sm:text-5xl md:text-7xl font-bold tracking-tight`}>
               Sustainability
             </h1>
-            <p className="mt-6 text-xl md:text-2xl max-w-3xl">
+            <p className="mt-4 sm:mt-6 text-lg sm:text-xl md:text-2xl max-w-3xl">
               Building a greener future through responsible manufacturing and eco-friendly practices.
             </p>
           </Reveal>
@@ -28,18 +28,18 @@ export default function SustainabilityPage() {
       </section>
 
       {/* Commitment Section */}
-      <section className="py-20 md:py-28 bg-white">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="grid md:grid-cols-2 gap-12 items-center">
+      <section className="py-16 sm:py-20 md:py-28 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <div className="grid md:grid-cols-2 gap-8 sm:gap-12 items-center">
             <Reveal>
               <div>
-                <h2 className={`${fraunces.className} text-3xl md:text-5xl font-semibold mb-6`}>
+                <h2 className={`${fraunces.className} text-2xl sm:text-3xl md:text-5xl font-semibold mb-4 sm:mb-6`}>
                   Our Commitment
                 </h2>
-                <p className="text-lg text-neutral-700 mb-4">
+                <p className="text-base sm:text-lg text-neutral-700 mb-4">
                   At One Electronics, sustainability isn't just a buzzword—it's woven into every aspect of our operations. From sourcing raw materials to delivering finished products, we prioritize environmental responsibility.
                 </p>
-                <p className="text-lg text-neutral-700">
+                <p className="text-base sm:text-lg text-neutral-700">
                   We believe that quality electronics and environmental stewardship go hand in hand, and we're committed to reducing our carbon footprint while delivering exceptional products.
                 </p>
               </div>
@@ -60,14 +60,14 @@ export default function SustainabilityPage() {
       </section>
 
       {/* Initiatives */}
-      <section className="py-20 md:py-28 bg-gradient-to-br from-[#ffde59] to-[#ffc700]">
-        <div className="max-w-7xl mx-auto px-6">
+      <section className="py-16 sm:py-20 md:py-28 bg-gradient-to-br from-[#ffde59] to-[#ffc700]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <Reveal>
-            <h2 className={`${fraunces.className} text-3xl md:text-5xl font-semibold text-center mb-16`}>
+            <h2 className={`${fraunces.className} text-2xl sm:text-3xl md:text-5xl font-semibold text-center mb-12 sm:mb-16`}>
               Our Initiatives
             </h2>
           </Reveal>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
             {[
               {
                 title: "Renewable Energy",

@@ -1,7 +1,10 @@
 import React from "react";
 import ReactSelect from "react-select";
+import type { SingleValue } from "react-select";
 import { notifySuccess } from "@/utils/toast";
 import { useUpdateStatusMutation } from "@/redux/order/orderApi";
+
+type OrderStatusOption = { value: string; label: string };
 
 // option
 const options = [
@@ -25,7 +28,7 @@ const OrderStatusChange = ({ id }: { id: string }) => {
   };
   return (
     <ReactSelect
-      onChange={(value) => handleChange(value?.value, id)}
+      onChange={(value: SingleValue<OrderStatusOption>) => handleChange(value?.value, id)}
       options={options}
     />
   );

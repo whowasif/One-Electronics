@@ -2,6 +2,8 @@ import Wrapper from "@/layout/wrapper";
 import CardItems from "../components/dashboard/card-items";
 import SalesReport from "../components/dashboard/sales-report";
 import RecentOrders from "../components/dashboard/recent-orders";
+import CatalogInventory from "../components/dashboard/catalog-inventory";
+import WebAnalytics from "../components/dashboard/web-analytics";
 
 export default function DashboardPage() {
   return (
@@ -21,6 +23,14 @@ export default function DashboardPage() {
         {/* chart start */}
         <SalesReport />
         {/* chart end */}
+
+        {/* analytics start */}
+        <WebAnalytics />
+        {/* analytics end */}
+
+        {/* catalog/inventory start */}
+        <CatalogInventory />
+        {/* catalog/inventory end */}
 
         {/* recent orders start */}
         <RecentOrders />

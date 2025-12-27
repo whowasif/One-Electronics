@@ -8,6 +8,8 @@ export interface Product {
   description?: string;
   short_description?: string;
   image: string;
+  video_url?: string;
+  video_public_id?: string;
   gallery?: string[];
   original_price: number;
   discount?: number;

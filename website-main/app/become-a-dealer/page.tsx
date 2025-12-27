@@ -5,7 +5,7 @@ import { Plus_Jakarta_Sans, Fraunces } from "next/font/google";
 import SiteNav from "../components/SiteNav";
 import Reveal from "../components/Reveal";
 import Toast from "../components/Toast";
-import api from "@/lib/api";
+import { API_BASE_URL } from "@/lib/api";
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["400","500","600","700"], display: "swap" });
 const fraunces = Fraunces({ subsets: ["latin"], weight: ["400","600","700"], display: "swap" });
@@ -40,7 +40,7 @@ export default function BecomeDealerPage() {
     setToast(null);
 
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/dealer`, {
+      const res = await fetch(`${API_BASE_URL}/dealer`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

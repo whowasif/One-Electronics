@@ -107,7 +107,7 @@ const ProductTypeBrand = ({
                       value: 0,
                     }
               }
-              onChange={(selectedOption) => {
+              onChange={(selectedOption: any) => {
                 field.onChange(selectedOption);
                 handleBrandChange(selectedOption?.value);
               }}

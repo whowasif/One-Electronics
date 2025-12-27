@@ -20,6 +20,8 @@ export async function POST(req: Request) {
       id,
       username: name.replace(/\s+/g, '').toLowerCase(),
       email,
+      phone: '',
+      image: '',
       password_hash: hashPassword(password),
       full_name: name,
       role: 'Admin',
@@ -37,9 +39,9 @@ export async function POST(req: Request) {
       token,
       _id: user.id,
       name: user.full_name,
-      phone: user.phone || '',
+      phone: user.phone ?? '',
       email: user.email,
-      image: user.image || '',
+      image: user.image ?? '',
       role: user.role,
     };
 

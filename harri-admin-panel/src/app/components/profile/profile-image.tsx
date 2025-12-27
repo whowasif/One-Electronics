@@ -4,19 +4,17 @@ import profile_img from "@assets/img/users/user-4.jpg";
 import { CameraTwo } from "@/svg";
 import { useSelector } from "react-redux";
 import { RootState } from "@/redux/store";
-import { IAdminUpdateRes } from "@/types/admin-type";
 import Loading from "../common/loading";
 import { notifyError } from "@/utils/toast";
 
 // prop type
 type IPropType = {
-  updateData: IAdminUpdateRes | undefined;
   pendingPreview: string | null;
   onPick: (file: File, previewUrl: string) => void;
   onClear: () => void;
 };
 
-const ProfileImage = ({ updateData, pendingPreview, onPick, onClear }: IPropType) => {
+const ProfileImage = ({ pendingPreview, onPick, onClear }: IPropType) => {
   const { user } = useSelector((state: RootState) => state.auth);
   const [isUploading, setIsUploading] = useState(false);
 

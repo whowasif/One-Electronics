@@ -32,6 +32,16 @@ const EditProductSubmit = ({ id }: { id: string }) => {
   const [submitting, setSubmitting] = useState(false);
   const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "";
 
+  const fetchWithTimeout = async (input: RequestInfo | URL, init?: RequestInit, timeoutMs = 90000) => {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      return await fetch(input, { ...(init || {}), signal: controller.signal });
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  };
+
   // Prefill form when product loaded
   useEffect(() => {
     if (product) {
@@ -74,7 +84,7 @@ const EditProductSubmit = ({ id }: { id: string }) => {
         setUploading(true);
         const fd = new FormData();
         fd.append('file', imageFile);
-        const r = await fetch(`${baseUrl}/cloudinary/upload`, { method: 'POST', body: fd });
+        const r = await fetchWithTimeout(`${baseUrl}/cloudinary/upload`, { method: 'POST', body: fd }, 90000);
         if (!r.ok) throw new Error(await r.text());
         const j = await r.json();
         payload.image_url = j.url;
@@ -95,6 +105,7 @@ const EditProductSubmit = ({ id }: { id: string }) => {
       alert(e.message || 'Failed to update');
     } finally {
       setSubmitting(false);
+      setUploading(false);
     }
   };
 

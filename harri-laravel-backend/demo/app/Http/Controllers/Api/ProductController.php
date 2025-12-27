@@ -52,6 +52,7 @@ class ProductController extends BaseController
         return [
             '_id' => (string) $p->id,
             'title' => $p->name,
+            'description' => $p->description,
             // Keep originalPrice as raw decimal (admin panel expects number, shop can still use it)
             'originalPrice' => (float) $p->price,
             'discount' => $p->specs['discount'] ?? 0,
@@ -68,6 +69,17 @@ class ProductController extends BaseController
             ],
             'relatedImages' => $p->specs['relatedImages'] ?? [],
             'isFeatured' => (bool) ($p->is_featured ?? false),
+            // Include database fields for product details page
+            'product_type' => $p->product_type,
+            'model' => $p->model,
+            'wattage' => $p->wattage,
+            'battery_capacity' => $p->battery_capacity,
+            'switch_type' => $p->switch_type,
+            'socket_type' => $p->socket_type,
+            'features' => $p->features,
+            'video_url' => $p->video_url,
+            'video_public_id' => $p->video_public_id,
+            'specs' => $p->specs,
         ];
     }
 
@@ -103,6 +115,8 @@ class ProductController extends BaseController
             'type' => $base['type'] ?? 'general',
             'itemInfo' => $base['itemInfo'] ?? null,
             'status' => $p->specs['status'] ?? 'active',
+            'video_url' => $p->video_url,
+            'video_public_id' => $p->video_public_id,
         ];
     }
 
@@ -228,6 +242,28 @@ class ProductController extends BaseController
                 'image_column_type' => $imageColumnType,
             ]);
 
+            $reservedSpecKeys = [
+                'sku', 'parent', 'children', 'tags', 'discount', 'relatedImages', 'unit', 'colors', 'status',
+                'video_url', 'video_public_id', 'itemInfo',
+            ];
+
+            $dynamicSpecs = [];
+            if (array_key_exists('specs', $data)) {
+                if (is_array($data['specs'])) {
+                    $dynamicSpecs = $data['specs'];
+                } elseif (is_string($data['specs']) && trim($data['specs']) !== '') {
+                    $dynamicSpecs = ['specifications' => $data['specs']];
+                }
+            }
+
+            // Allow template-driven fields to also populate columns (and canonical specs keys)
+            $wattageFromSpecs = (is_array($dynamicSpecs) && array_key_exists('wattage', $dynamicSpecs)) ? $dynamicSpecs['wattage'] : null;
+            $batteryFromSpecs = (is_array($dynamicSpecs) && array_key_exists('battery_capacity', $dynamicSpecs)) ? $dynamicSpecs['battery_capacity'] : null;
+            $switchFromSpecs = (is_array($dynamicSpecs) && array_key_exists('switch_type', $dynamicSpecs)) ? $dynamicSpecs['switch_type'] : null;
+            $socketFromSpecs = (is_array($dynamicSpecs) && array_key_exists('socket_type', $dynamicSpecs)) ? $dynamicSpecs['socket_type'] : null;
+            $featuresFromSpecs = (is_array($dynamicSpecs) && array_key_exists('features', $dynamicSpecs)) ? $dynamicSpecs['features'] : null;
+            $couponFromSpecs = (is_array($dynamicSpecs) && array_key_exists('coupon_id', $dynamicSpecs)) ? $dynamicSpecs['coupon_id'] : null;
+
             $specs = [
                 'sku' => $data['sku'] ?? null,
                 'parent' => $data['parent'] ?? null,
@@ -240,23 +276,39 @@ class ProductController extends BaseController
                 'status' => $data['status'] ?? 'active',
                 // New simplified-form fields captured in specs as well
                 'type' => $data['product_type'] ?? ($data['type'] ?? null),
-                'wattage' => $data['wattage'] ?? null,
-                'battery_capacity' => $data['battery_capacity'] ?? null,
-                'switch_type' => $data['switch_type'] ?? null,
-                'socket_type' => $data['socket_type'] ?? null,
-                'features' => $data['features'] ?? null,
-                'coupon_id' => $data['coupon_id'] ?? null,
+                'wattage' => $data['wattage'] ?? $wattageFromSpecs,
+                'battery_capacity' => $data['battery_capacity'] ?? $batteryFromSpecs,
+                'switch_type' => $data['switch_type'] ?? $switchFromSpecs,
+                'socket_type' => $data['socket_type'] ?? $socketFromSpecs,
+                'features' => $data['features'] ?? $featuresFromSpecs,
+                'coupon_id' => $data['coupon_id'] ?? $couponFromSpecs,
                 'specs_raw' => $data['specs'] ?? null,
+                'video_url' => $data['video_url'] ?? null,
+                'video_public_id' => $data['video_public_id'] ?? null,
             ];
+
+            if (is_array($dynamicSpecs)) {
+                foreach ($dynamicSpecs as $k => $v) {
+                    if (!is_string($k) || $k === '') continue;
+                    if (in_array($k, $reservedSpecKeys, true)) continue;
+                    $specs[$k] = $v;
+                }
+            }
 
             // Normalize features if provided as plain text
             $featuresVal = null;
+            $featuresSource = null;
             if (array_key_exists('features', $data)) {
-                if (is_string($data['features'])) {
-                    $decodedF = json_decode($data['features'], true);
-                    $featuresVal = $decodedF ?? [$data['features']];
-                } elseif (is_array($data['features'])) {
-                    $featuresVal = $data['features'];
+                $featuresSource = $data['features'];
+            } elseif ($featuresFromSpecs !== null) {
+                $featuresSource = $featuresFromSpecs;
+            }
+            if ($featuresSource !== null) {
+                if (is_string($featuresSource)) {
+                    $decodedF = json_decode($featuresSource, true);
+                    $featuresVal = $decodedF ?? [$featuresSource];
+                } elseif (is_array($featuresSource)) {
+                    $featuresVal = $featuresSource;
                 }
             }
 
@@ -279,13 +331,15 @@ class ProductController extends BaseController
                 'stock' => $data['quantity'] ?? $data['stock'] ?? ($data['orderQuantity'] ?? 0),
                 'image_url' => $imageForDb,
                 'image_public_id' => $data['image_public_id'] ?? null,
-                'wattage' => $data['wattage'] ?? null,
-                'battery_capacity' => $data['battery_capacity'] ?? null,
-                'switch_type' => $data['switch_type'] ?? null,
-                'socket_type' => $data['socket_type'] ?? null,
+                'wattage' => $data['wattage'] ?? $wattageFromSpecs,
+                'battery_capacity' => $data['battery_capacity'] ?? $batteryFromSpecs,
+                'switch_type' => $data['switch_type'] ?? $switchFromSpecs,
+                'socket_type' => $data['socket_type'] ?? $socketFromSpecs,
                 'features' => $featuresVal,
-                'coupon_id' => $data['coupon_id'] ?? null,
+                'coupon_id' => $data['coupon_id'] ?? $couponFromSpecs,
                 'is_featured' => filter_var($data['is_featured'] ?? false, FILTER_VALIDATE_BOOLEAN),
+                'video_url' => $data['video_url'] ?? null,
+                'video_public_id' => $data['video_public_id'] ?? null,
                 'specs' => $specs,
             ]);
 
@@ -397,6 +451,37 @@ class ProductController extends BaseController
                 'image_for_db' => $imageForDb,
             ]);
 
+            $reservedSpecKeys = [
+                'sku', 'parent', 'children', 'tags', 'discount', 'relatedImages', 'unit', 'colors', 'status',
+                'video_url', 'video_public_id', 'itemInfo',
+            ];
+
+            $dynamicSpecs = [];
+            if (array_key_exists('specs', $data)) {
+                if (is_array($data['specs'])) {
+                    $dynamicSpecs = $data['specs'];
+                } elseif (is_string($data['specs']) && trim($data['specs']) !== '') {
+                    $dynamicSpecs = ['specifications' => $data['specs']];
+                }
+            }
+
+            // Promote certain template fields to real columns if present
+            $wattageUpdate = $product->wattage;
+            $batteryUpdate = $product->battery_capacity;
+            $switchUpdate = $product->switch_type;
+            $socketUpdate = $product->socket_type;
+            $couponUpdate = $product->coupon_id;
+            if (array_key_exists('wattage', $data)) $wattageUpdate = $data['wattage'];
+            elseif (is_array($dynamicSpecs) && array_key_exists('wattage', $dynamicSpecs)) $wattageUpdate = $dynamicSpecs['wattage'];
+            if (array_key_exists('battery_capacity', $data)) $batteryUpdate = $data['battery_capacity'];
+            elseif (is_array($dynamicSpecs) && array_key_exists('battery_capacity', $dynamicSpecs)) $batteryUpdate = $dynamicSpecs['battery_capacity'];
+            if (array_key_exists('switch_type', $data)) $switchUpdate = $data['switch_type'];
+            elseif (is_array($dynamicSpecs) && array_key_exists('switch_type', $dynamicSpecs)) $switchUpdate = $dynamicSpecs['switch_type'];
+            if (array_key_exists('socket_type', $data)) $socketUpdate = $data['socket_type'];
+            elseif (is_array($dynamicSpecs) && array_key_exists('socket_type', $dynamicSpecs)) $socketUpdate = $dynamicSpecs['socket_type'];
+            if (array_key_exists('coupon_id', $data)) $couponUpdate = $data['coupon_id'];
+            elseif (is_array($dynamicSpecs) && array_key_exists('coupon_id', $dynamicSpecs)) $couponUpdate = $dynamicSpecs['coupon_id'];
+
             $specs = $product->specs ?? [];
             $specs = array_merge($specs, [
                 'sku' => $data['sku'] ?? ($specs['sku'] ?? null),
@@ -407,16 +492,43 @@ class ProductController extends BaseController
                 'relatedImages' => $data['relatedImages'] ?? ($specs['relatedImages'] ?? []),
                 'unit' => $data['unit'] ?? ($specs['unit'] ?? null),
                 'colors' => $data['colors'] ?? ($specs['colors'] ?? []),
+                // Keep these canonical keys in specs (whether coming from columns or template)
+                'type' => $data['product_type'] ?? ($data['type'] ?? ($specs['type'] ?? null)),
+                'wattage' => $data['wattage'] ?? (is_array($dynamicSpecs) && array_key_exists('wattage', $dynamicSpecs) ? $dynamicSpecs['wattage'] : ($specs['wattage'] ?? null)),
+                'battery_capacity' => $data['battery_capacity'] ?? (is_array($dynamicSpecs) && array_key_exists('battery_capacity', $dynamicSpecs) ? $dynamicSpecs['battery_capacity'] : ($specs['battery_capacity'] ?? null)),
+                'switch_type' => $data['switch_type'] ?? (is_array($dynamicSpecs) && array_key_exists('switch_type', $dynamicSpecs) ? $dynamicSpecs['switch_type'] : ($specs['switch_type'] ?? null)),
+                'socket_type' => $data['socket_type'] ?? (is_array($dynamicSpecs) && array_key_exists('socket_type', $dynamicSpecs) ? $dynamicSpecs['socket_type'] : ($specs['socket_type'] ?? null)),
+                'coupon_id' => $data['coupon_id'] ?? (is_array($dynamicSpecs) && array_key_exists('coupon_id', $dynamicSpecs) ? $dynamicSpecs['coupon_id'] : ($specs['coupon_id'] ?? null)),
             ]);
+
+            if (is_array($dynamicSpecs)) {
+                foreach ($dynamicSpecs as $k => $v) {
+                    if (!is_string($k) || $k === '') continue;
+                    if (in_array($k, $reservedSpecKeys, true)) continue;
+                    $specs[$k] = $v;
+                }
+                // Keep a raw copy for diagnostics/back-compat
+                $specs['specs_raw'] = $data['specs'];
+            }
             // Normalize incoming features
             $featuresVal = null;
+            $featuresSource = null;
             if (array_key_exists('features', $data)) {
-                if (is_string($data['features'])) {
-                    $decodedF = json_decode($data['features'], true);
-                    $featuresVal = $decodedF ?? [$data['features']];
-                } elseif (is_array($data['features'])) {
-                    $featuresVal = $data['features'];
+                $featuresSource = $data['features'];
+            } elseif (is_array($dynamicSpecs) && array_key_exists('features', $dynamicSpecs)) {
+                $featuresSource = $dynamicSpecs['features'];
+            }
+            if ($featuresSource !== null) {
+                if (is_string($featuresSource)) {
+                    $decodedF = json_decode($featuresSource, true);
+                    $featuresVal = $decodedF ?? [$featuresSource];
+                } elseif (is_array($featuresSource)) {
+                    $featuresVal = $featuresSource;
                 }
+            }
+
+            if ($featuresSource !== null) {
+                $specs['features'] = $featuresSource;
             }
 
             $product->update([
@@ -430,13 +542,15 @@ class ProductController extends BaseController
                 'stock' => $data['stock'] ?? $data['quantity'] ?? $product->stock,
                 'image_url' => $imageForDb,
                 'image_public_id' => $data['image_public_id'] ?? $product->image_public_id,
-                'wattage' => $data['wattage'] ?? $product->wattage,
-                'battery_capacity' => $data['battery_capacity'] ?? $product->battery_capacity,
-                'switch_type' => $data['switch_type'] ?? $product->switch_type,
-                'socket_type' => $data['socket_type'] ?? $product->socket_type,
+                'wattage' => $wattageUpdate,
+                'battery_capacity' => $batteryUpdate,
+                'switch_type' => $switchUpdate,
+                'socket_type' => $socketUpdate,
                 'features' => $featuresVal ?? $product->features,
-                'coupon_id' => $data['coupon_id'] ?? $product->coupon_id,
+                'coupon_id' => $couponUpdate,
                 'is_featured' => filter_var($data['is_featured'] ?? $product->is_featured, FILTER_VALIDATE_BOOLEAN),
+                'video_url' => array_key_exists('video_url', $data) ? $data['video_url'] : $product->video_url,
+                'video_public_id' => array_key_exists('video_public_id', $data) ? $data['video_public_id'] : $product->video_public_id,
                 'specs' => $specs,
             ]);
 

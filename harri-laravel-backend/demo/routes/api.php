@@ -26,6 +26,8 @@ use App\Http\Controllers\Api\DealerApplicationController;
 use App\Http\Controllers\Api\BusinessInquiryController;
 use App\Http\Controllers\Api\HomepageImageController;
 use App\Http\Controllers\Api\PortfolioController;
+use App\Http\Controllers\Api\CategorySpecTemplateController;
+use App\Http\Controllers\Api\AnalyticsEventController;
 Route::post('/about', [AboutController::class, 'store']);
 Route::patch('/about/{id}', [AboutController::class, 'update']);
 Route::delete('/about/{id}', [AboutController::class, 'destroy']);
@@ -53,6 +55,9 @@ Route::get('/media', [MediaController::class, 'index']);
 Route::get('/media/types', [MediaController::class, 'types']);
 Route::get('/media/featured', [MediaController::class, 'featured']);
 Route::get('/media/{id}', [MediaController::class, 'show']);
+
+// Lightweight analytics ingestion endpoint (public)
+Route::post('/analytics/events', [AnalyticsEventController::class, 'store']);
 
 // Legacy compatibility endpoints expected by Next.js frontend
 Route::prefix('user')->group(function() {
@@ -99,6 +104,10 @@ Route::prefix('category')->group(function() {
     Route::post('/add', [CategoryController::class, 'add']);
     Route::patch('/{id}', [CategoryController::class, 'update']);
     Route::delete('/{id}', [CategoryController::class, 'destroy']);
+
+    // Category-based specification templates
+    Route::get('/{id}/spec-template', [CategorySpecTemplateController::class, 'show']);
+    Route::post('/{id}/spec-template', [CategorySpecTemplateController::class, 'upsert']);
 });
 
 // Coupon endpoints
@@ -115,6 +124,7 @@ Route::prefix('coupon')->group(function() {
 Route::prefix('cloudinary')->group(function() {
     Route::post('/upload', [CloudinaryController::class, 'upload']);
     Route::delete('/delete', [CloudinaryController::class, 'delete']);
+    Route::post('/upload-video', [CloudinaryController::class, 'uploadVideo']);
     // Legacy endpoints expected by some frontend parts
     Route::post('/add-img', [CloudinaryController::class, 'upload']);
     Route::delete('/img-delete', [CloudinaryController::class, 'delete']);

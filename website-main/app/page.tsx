@@ -47,8 +47,8 @@ function SectionHeader({ eyebrow, title, lead }: { eyebrow?: string; title: stri
   return (
     <div className="max-w-3xl">
       {eyebrow ? <p className="text-xs uppercase tracking-[0.2em] text-neutral-500">{eyebrow}</p> : null}
-      <h2 className={`mt-1 text-3xl md:text-5xl font-semibold tracking-tight ${fraunces.className}`}>{title}</h2>
-      {lead ? <p className="mt-3 text-neutral-700">{lead}</p> : null}
+      <h2 className={`mt-1 text-2xl sm:text-3xl md:text-5xl font-semibold tracking-tight ${fraunces.className}`}>{title}</h2>
+      {lead ? <p className="mt-3 text-neutral-700 text-sm sm:text-base">{lead}</p> : null}
     </div>
   );
 }
@@ -111,9 +111,9 @@ export default function Home() {
   }, []);
 
   return (
-    <main className={`${jakarta.className} w-full text-[#191919] bg-white`}>
+    <main className={`${jakarta.className} w-full min-w-0 text-[#191919] bg-white overflow-x-hidden`}>
       {/* ================= HERO ================= */}
-      <section id="top" className="relative overflow-hidden">
+      <section id="top" className="relative overflow-hidden w-full">
         <div className="absolute inset-0">
           {HERO_SLIDES.map((s, i) => (
             <div key={i} className="absolute inset-0 transition-opacity duration-700" style={{ opacity: i === idx ? 1 : 0 }}>
@@ -127,8 +127,8 @@ export default function Home() {
         <MagnetLines />
         <SiteNav />
 
-        <div className="relative z-10 max-w-7xl mx-auto px-6 pt-28 pb-32 md:pt-36 md:pb-44">
-          <h1 className={`${fraunces.className} leading-[0.9] text-[14vw] md:text-[9rem] tracking-tight drop-shadow-sm`}>
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-24 pb-28 sm:pt-28 sm:pb-32 md:pt-36 md:pb-44">
+          <h1 className={`${fraunces.className} leading-[0.9] text-[11vw] sm:text-[10vw] md:text-[9rem] tracking-tight drop-shadow-sm break-words`}>
             <span className="block">{HERO_SLIDES[idx].line1}</span>
             <span className="block italic">{HERO_SLIDES[idx].line2}</span>
           </h1>
@@ -152,12 +152,12 @@ export default function Home() {
 
       {/* ================= PRODUCTS ================= */}
       <section id="products" className="bg-[#ffde59]">
-        <div className="max-w-7xl mx-auto px-6 py-20 md:py-28">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-20 md:py-28">
           <div className="text-center">
-            <h3 className={`text-3xl md:text-5xl font-semibold ${fraunces.className}`}>Featured Products</h3>
-            <p className="text-neutral-800 mt-2">A fast glance at what we build.</p>
+            <h3 className={`text-2xl sm:text-3xl md:text-5xl font-semibold ${fraunces.className}`}>Featured Products</h3>
+            <p className="text-neutral-800 mt-2 text-sm sm:text-base">A fast glance at what we build.</p>
           </div>
-          <div className="mt-12">
+          <div className="mt-8 sm:mt-12">
             <ProductCarousel items={PRODUCTS} />
           </div>
         </div>
@@ -167,9 +167,9 @@ export default function Home() {
       <section id="gallery" className="bg-white">
         <div className="relative">
           <ChromaGrid />
-          <div className="relative z-10 max-w-7xl mx-auto px-6 py-20 md:py-28">
+          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-20 md:py-28">
             <SectionHeader title="Gallery" lead="Real-world implementations from our clients." />
-            <div className="mt-12">
+            <div className="mt-8 sm:mt-12">
                 <CircularGallery
                   images={
                     (dbProducts && dbProducts.length > 0
@@ -187,9 +187,9 @@ export default function Home() {
 
       {/* ================= NEWS ================= */}
       <section id="news" className="bg-[#ffde59]">
-        <div className="max-w-7xl mx-auto px-6 py-20 md:py-28">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-20 md:py-28">
           <SectionHeader title="In the News" />
-          <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="mt-8 sm:mt-10 grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
             {(news.length ? news : []).map((n, i) => (
               <Reveal key={i} delay={i * 0.08} className="p-5 rounded-2xl bg-white shadow-sm ring-1 ring-black/5">
                 <Link href={n.href} className="block" aria-label={`Read article: ${n.title}`}>

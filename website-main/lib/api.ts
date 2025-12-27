@@ -1,5 +1,32 @@
 // lib/api.ts
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000/api';
+// Resolve API base URL in a flexible way so production does not accidentally
+// fall back to localhost (which causes Failed to fetch errors when the env var
+// is missing). We support both NEXT_PUBLIC_API_URL and NEXT_PUBLIC_API_BASE_URL
+// to stay in sync with the admin panel, and we always append `/api` if absent.
+// When no env is provided (e.g., preview deployments), we default to a
+// same-origin `/api` path so Next.js rewrites can proxy to the backend and
+// avoid CORS issues.
+const resolveApiBase = () => {
+  const envBase =
+    process.env.NEXT_PUBLIC_API_URL ||
+    process.env.NEXT_PUBLIC_API_BASE_URL ||
+    null;
+
+  // Prefer same-origin proxy when no env is set; Next rewrites forward /api/*
+  // to the real backend if configured. This works both in dev and in previews.
+  const proxyBase = '/api';
+
+  const fallback = 'http://127.0.0.1:8000/api';
+  const raw = envBase || proxyBase || fallback;
+
+  // Normalize: trim trailing slashes and ensure a single /api suffix
+  const trimmed = raw.replace(/\/+$/, '');
+  return trimmed.endsWith('/api') ? trimmed : `${trimmed}/api`;
+};
+
+export const API_BASE_URL = resolveApiBase();
+
+const API_URL = API_BASE_URL;
 
 interface ApiResponse<T = any> {
   data?: T;

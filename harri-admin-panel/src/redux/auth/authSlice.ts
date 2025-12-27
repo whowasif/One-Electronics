@@ -3,12 +3,15 @@ import Cookies from "js-cookie";
 
 // user type
 type IUser = {
-  _id: string;
+  _id: string | number;
+  username?: string;
   name: string;
   email: string;
   role?: string | undefined;
   image?: string | undefined;
   phone?: string | undefined;
+  last_login?: string | null;
+  created_at?: string;
 };
 type IAuth = {
   accessToken: string;

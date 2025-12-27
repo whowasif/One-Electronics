@@ -11,6 +11,25 @@ type Category = {
   updated_at: string;
 };
 
+type SpecTemplateField = {
+  key: string;
+  label: string;
+  type: 'text' | 'number' | 'select' | 'boolean' | 'textarea';
+  required?: boolean;
+  options?: string[];
+  optionsText?: string; // UI-only
+};
+
+const fetchWithTimeout = async (input: RequestInfo | URL, init?: RequestInit, timeoutMs = 60000) => {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(input, { ...(init || {}), signal: controller.signal });
+  } finally {
+    clearTimeout(timeoutId);
+  }
+};
+
 const CategoryManagement = () => {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
@@ -22,8 +41,11 @@ const CategoryManagement = () => {
   const [formDescription, setFormDescription] = useState("");
   const [formPicture, setFormPicture] = useState<File | null>(null);
   const [uploadedPictureUrl, setUploadedPictureUrl] = useState("");
+  const [removeExistingPicture, setRemoveExistingPicture] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [templateFields, setTemplateFields] = useState<SpecTemplateField[]>([]);
+  const [templateLoading, setTemplateLoading] = useState(false);
 
   const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "";
 
@@ -33,6 +55,8 @@ const CategoryManagement = () => {
 
   // Auto-preview image when selected (no upload yet)
   useEffect(() => {
+    // Selecting a file should never imply a background upload in this screen.
+    setUploading(false);
     if (!formPicture) {
       setUploadedPictureUrl("");
       return;
@@ -62,6 +86,9 @@ const CategoryManagement = () => {
     setFormDescription("");
     setFormPicture(null);
     setUploadedPictureUrl("");
+    setUploading(false);
+    setRemoveExistingPicture(false);
+    setTemplateFields([]);
     setShowForm(true);
   };
 
@@ -71,7 +98,49 @@ const CategoryManagement = () => {
     setFormDescription(cat.description || "");
     setFormPicture(null);
     setUploadedPictureUrl(cat.picture || "");
+    setUploading(false);
+    setRemoveExistingPicture(false);
+    // Load spec template for this category
+    (async () => {
+      try {
+        setTemplateLoading(true);
+        const res = await fetch(`${baseUrl}/category/${cat.id}/spec-template`, {
+          headers: { Accept: 'application/json' },
+        });
+        const j = await res.json();
+        const fields = Array.isArray(j?.data?.fields) ? j.data.fields : [];
+        setTemplateFields(
+          fields.map((f: any) => ({
+            key: String(f.key ?? ''),
+            label: String(f.label ?? ''),
+            type: (f.type ?? 'text') as SpecTemplateField['type'],
+            required: !!f.required,
+            options: Array.isArray(f.options) ? f.options.map(String) : [],
+            optionsText: Array.isArray(f.options) ? f.options.map(String).join(', ') : '',
+          }))
+        );
+      } catch {
+        setTemplateFields([]);
+      } finally {
+        setTemplateLoading(false);
+      }
+    })();
     setShowForm(true);
+  };
+
+  const addTemplateField = () => {
+    setTemplateFields((prev) => [
+      ...prev,
+      { key: '', label: '', type: 'text', required: false, options: [], optionsText: '' },
+    ]);
+  };
+
+  const updateTemplateField = (index: number, patch: Partial<SpecTemplateField>) => {
+    setTemplateFields((prev) => prev.map((f, i) => (i === index ? { ...f, ...patch } : f)));
+  };
+
+  const removeTemplateField = (index: number) => {
+    setTemplateFields((prev) => prev.filter((_, i) => i !== index));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -83,18 +152,19 @@ const CategoryManagement = () => {
 
     setSubmitting(true);
     try {
-      let finalUrl = uploadedPictureUrl || null;
+      let finalUrl = removeExistingPicture ? null : (uploadedPictureUrl || null);
       let finalPublicId: string | undefined;
       // Upload image only now if user selected a new file
       if (formPicture) {
         setUploading(true);
         const fd = new FormData();
         fd.append('file', formPicture);
-        const r = await fetch(`${baseUrl}/cloudinary/upload`, { method: 'POST', body: fd });
+        const r = await fetchWithTimeout(`${baseUrl}/cloudinary/upload`, { method: 'POST', body: fd }, 60000);
         if (!r.ok) throw new Error(await r.text());
         const j = await r.json();
         finalUrl = j.url;
         finalPublicId = j.public_id;
+        setUploading(false);
       }
 
       const payload = {
@@ -102,7 +172,7 @@ const CategoryManagement = () => {
         description: formDescription.trim() || null,
         picture: finalUrl,
         // @ts-ignore
-        picture_public_id: finalPublicId,
+        picture_public_id: removeExistingPicture ? null : finalPublicId,
       };
 
       let res;
@@ -127,14 +197,63 @@ const CategoryManagement = () => {
         throw new Error(text || `Failed to ${editingId ? 'update' : 'create'} category`);
       }
 
+      const savedJson = await res.json().catch(() => null);
+      const savedCategoryId = editingId || savedJson?.id;
+
+      // Persist spec template (best-effort; don't block category save)
+      if (savedCategoryId) {
+        const cleaned = templateFields
+          .map((f) => {
+            const key = String(f.key || '').trim();
+            const label = String(f.label || '').trim();
+            const type = (f.type || 'text') as SpecTemplateField['type'];
+            const required = !!f.required;
+            const options = String(f.optionsText || '')
+              .split(',')
+              .map((s) => s.trim())
+              .filter(Boolean);
+            const out: any = { key, label, type, required };
+            if (type === 'select') out.options = options;
+            return out;
+          })
+          .filter((f) => f.key && f.label);
+
+        // Only save when there is at least one field; controller requires non-empty array.
+        if (cleaned.length > 0) {
+          try {
+            const tr = await fetch(`${baseUrl}/category/${savedCategoryId}/spec-template`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+              body: JSON.stringify({ fields: cleaned }),
+            });
+            if (!tr.ok) {
+              const txt = await tr.text().catch(() => '');
+              throw new Error(txt || 'Template save failed');
+            }
+          } catch (e: any) {
+            notifyError(e?.message || 'Category saved but spec template failed to save');
+          }
+        }
+      }
+
       notifySuccess(editingId ? "Category updated successfully" : "Category created successfully");
       setShowForm(false);
+      setUploading(false);
+      setRemoveExistingPicture(false);
       fetchCategories();
     } catch (e: any) {
       notifyError(e.message || "Failed to save category");
     } finally {
       setSubmitting(false);
+      setUploading(false);
     }
+  };
+
+  const handleRemovePicture = () => {
+    setFormPicture(null);
+    setUploadedPictureUrl("");
+    setUploading(false);
+    if (editingId) setRemoveExistingPicture(true);
   };
 
   const handleDelete = async (id: number) => {
@@ -210,7 +329,10 @@ const CategoryManagement = () => {
                   <input
                     type="file"
                     accept="image/*"
-                    onChange={(e) => setFormPicture(e.target.files?.[0] || null)}
+                    onChange={(e) => {
+                      setRemoveExistingPicture(false);
+                      setFormPicture(e.target.files?.[0] || null);
+                    }}
                     className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
                   />
                   {uploading && (
@@ -221,21 +343,132 @@ const CategoryManagement = () => {
                   )}
                   {uploadedPictureUrl && !uploading && (
                     <div className="relative w-32 h-32 border-2 border-gray-200 rounded-lg overflow-hidden">
-                      <img src={uploadedPictureUrl} alt="Category preview" className="w-full h-full object-cover" />
-                      {formPicture && (
-                        <button type="button" onClick={() => { setFormPicture(null); setUploadedPictureUrl(""); }} className="absolute top-2 right-2 bg-white/80 hover:bg-white text-gray-700 rounded-full p-1 shadow">
-                          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                        </button>
-                      )}
+                      <div className="absolute inset-0 bg-gray-100 flex flex-col items-center justify-center text-gray-400">
+                        <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        <span className="text-[10px] mt-1">Preview unavailable</span>
+                      </div>
+                      <img
+                        src={uploadedPictureUrl}
+                        alt="Category preview"
+                        className="w-full h-full object-cover"
+                        loading="lazy"
+                        onError={(e) => {
+                          // If the network blocks Cloudinary, don't show a broken image icon.
+                          (e.currentTarget as HTMLImageElement).style.display = 'none';
+                        }}
+                      />
+                      <button
+                        type="button"
+                        onClick={handleRemovePicture}
+                        className="absolute top-2 right-2 bg-white/80 hover:bg-white text-gray-700 rounded-full p-1 shadow"
+                        aria-label="Remove picture"
+                        title="Remove picture"
+                      >
+                        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                      </button>
                     </div>
                   )}
                 </div>
               </div>
 
+              <div className="border-t border-gray-200 pt-6">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-800">Specification Template</label>
+                    <p className="text-xs text-gray-500 mt-1">These fields will appear dynamically when adding/editing products in this category.</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={addTemplateField}
+                    className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md text-sm font-medium shrink-0"
+                  >
+                    + Add Field
+                  </button>
+                </div>
+
+                {templateLoading ? (
+                  <p className="text-xs text-gray-500 mt-3">Loading template…</p>
+                ) : templateFields.length === 0 ? (
+                  <div className="mt-3">
+                    <p className="text-xs text-gray-500">No template fields yet.</p>
+                  </div>
+                ) : (
+                  <div className="mt-4 space-y-3">
+                    {templateFields.map((f, idx) => (
+                      <div key={idx} className="grid grid-cols-1 md:grid-cols-12 gap-3 items-start border border-gray-200 rounded-lg p-3">
+                        <div className="md:col-span-3">
+                          <label className="block text-xs font-medium text-gray-600 mb-1">Key</label>
+                          <input
+                            value={f.key}
+                            onChange={(e) => updateTemplateField(idx, { key: e.target.value })}
+                            className="input w-full border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+                            placeholder="e.g. voltage"
+                          />
+                        </div>
+                        <div className="md:col-span-4">
+                          <label className="block text-xs font-medium text-gray-600 mb-1">Label</label>
+                          <input
+                            value={f.label}
+                            onChange={(e) => updateTemplateField(idx, { label: e.target.value })}
+                            className="input w-full border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+                            placeholder="e.g. Voltage"
+                          />
+                        </div>
+                        <div className="md:col-span-3">
+                          <label className="block text-xs font-medium text-gray-600 mb-1">Type</label>
+                          <select
+                            value={f.type}
+                            onChange={(e) => updateTemplateField(idx, { type: e.target.value as any })}
+                            className="input w-full border-gray-300 focus:border-blue-500 focus:ring-blue-500 bg-white"
+                          >
+                            <option value="text">Text</option>
+                            <option value="number">Number</option>
+                            <option value="textarea">Textarea</option>
+                            <option value="select">Select</option>
+                            <option value="boolean">Boolean</option>
+                          </select>
+                        </div>
+                        <div className="md:col-span-2 flex items-center gap-3 md:justify-end">
+                          <label className="inline-flex items-center gap-2 text-xs text-gray-700">
+                            <input
+                              type="checkbox"
+                              checked={!!f.required}
+                              onChange={(e) => updateTemplateField(idx, { required: e.target.checked })}
+                            />
+                            Required
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() => removeTemplateField(idx)}
+                            className="px-3 py-2 text-xs bg-red-50 hover:bg-red-100 text-red-700 rounded-md"
+                          >
+                            Remove
+                          </button>
+                        </div>
+
+                        {f.type === 'select' && (
+                          <div className="md:col-span-12">
+                            <label className="block text-xs font-medium text-gray-600 mb-1">Options (comma separated)</label>
+                            <input
+                              value={f.optionsText || ''}
+                              onChange={(e) => updateTemplateField(idx, { optionsText: e.target.value })}
+                              className="input w-full border-gray-300 focus:border-blue-500 focus:ring-blue-500"
+                              placeholder="e.g. 220V, 110V"
+                            />
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
               <div className="flex justify-end gap-4 pt-4 border-t border-gray-200">
                 <button
                   type="button"
-                  onClick={() => setShowForm(false)}
+                  onClick={() => { setShowForm(false); setUploading(false); setSubmitting(false); }}
                   className="px-5 py-2.5 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg font-medium transition-colors"
                 >
                   Cancel
@@ -288,7 +521,20 @@ const CategoryManagement = () => {
                     <td className="px-6 py-4 whitespace-nowrap">
                       {cat.picture ? (
                         <div className="relative w-12 h-12 rounded-lg overflow-hidden border border-gray-200">
-                          <img src={cat.picture} alt={cat.name} className="w-full h-full object-cover" />
+                          <div className="absolute inset-0 bg-gray-100 flex items-center justify-center">
+                            <svg className="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                          </div>
+                          <img
+                            src={cat.picture}
+                            alt={cat.name}
+                            className="w-full h-full object-cover"
+                            loading="lazy"
+                            onError={(e) => {
+                              (e.currentTarget as HTMLImageElement).style.display = 'none';
+                            }}
+                          />
                         </div>
                       ) : (
                         <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">

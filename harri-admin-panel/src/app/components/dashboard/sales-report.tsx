@@ -2,6 +2,7 @@
 import React from "react";
 import LineChart from "../chart/line-chart";
 import PieChart from "../chart/pie-chart";
+import BestSellingProductsChart from "../chart/best-selling-products-chart";
 
 const SalesReport = () => {
  
@@ -25,6 +26,11 @@ const SalesReport = () => {
               ></canvas>
             </div> */}
             <PieChart/>
+          </div>
+
+          <div className="chart-widget bg-white p-4 sm:p-10 rounded-md">
+            <h3 className="text-xl mb-8">Most Selling Products</h3>
+            <BestSellingProductsChart />
           </div>
         </div>
       </div>
