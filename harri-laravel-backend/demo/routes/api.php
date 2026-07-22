@@ -41,6 +41,7 @@ Route::get('/homepage-images', [HomepageImageController::class, 'index']);
 Route::patch('/homepage-images/{id}', [HomepageImageController::class, 'update']);
 Route::get('/messages', [MessageController::class, 'index']);
 Route::post('/messages', [MessageController::class, 'store']);
+Route::get('/messages/recent', [MessageController::class, 'recent']);
 // Structured endpoints for dealer and business submissions
 Route::post('/dealer', [DealerApplicationController::class, 'store']);
 Route::post('/business', [BusinessInquiryController::class, 'store']);
@@ -74,8 +75,12 @@ Route::prefix('admin')->group(function() {
     Route::patch('/profile', [AdminAuthController::class, 'updateProfile']);
     Route::post('/change-password', [AdminAuthController::class, 'changePassword']);
 
+    // Password reset (no auth)
+    Route::patch('/forget-password', [AdminAuthController::class, 'forgetPassword']);
+    Route::patch('/confirm-forget-password', [AdminAuthController::class, 'confirmForgetPassword']);
+
     // admin user management for staff page (protected)
-    Route::middleware('admin.jwt')->group(function() {
+    Route::middleware(['admin.jwt','admin.super'])->group(function() {
         Route::get('/all', [AdminUserController::class, 'index']);
         Route::post('/add', [AdminUserController::class, 'store']);
         Route::get('/get/{id}', [AdminUserController::class, 'show']);
@@ -144,11 +149,18 @@ Route::get('/orders/lookup', [UserOrderController::class, 'lookupByOrderNumber']
 // Admin order management endpoints (require admin bearer token)
 Route::prefix('order')->middleware('admin.jwt')->group(function() {
     Route::get('/orders', [OrderController::class, 'index']);
+    Route::get('/recent', [OrderController::class, 'recent']);
     Route::get('/{id}', [OrderController::class, 'show']);
     Route::patch('/update-status/{id}', [OrderController::class, 'updateStatus']);
     Route::patch('/bulk-status', [OrderController::class, 'bulkStatus']);
     Route::delete('/bulk-delete', [OrderController::class, 'bulkDelete']);
 });
+
+// Alias for admin notifications - matches frontend expectations
+Route::get('/orders/recent', [OrderController::class, 'recent'])->middleware('admin.jwt');
+Route::get('/applications/recent', [ApplicationController::class, 'recent'])->middleware('admin.jwt');
+Route::get('/business-inquiries/recent', [BusinessInquiryController::class, 'recent'])->middleware('admin.jwt');
+Route::get('/dealer-applications/recent', [DealerApplicationController::class, 'recent'])->middleware('admin.jwt');
 
 // Admin dashboard aggregated endpoint (require admin bearer token)
 Route::prefix('dashboard')->middleware('admin.jwt')->group(function() {
@@ -176,6 +188,7 @@ Route::middleware('admin.jwt')->prefix('admin')->group(function() {
 
     // Applications listing & management (read + delete)
     Route::get('/applications', [ApplicationController::class, 'index']);
+    Route::get('/applications/recent', [ApplicationController::class, 'recent']);
     Route::get('/applications/{id}', [ApplicationController::class, 'show']);
     Route::delete('/applications/{id}', [ApplicationController::class, 'destroy']);
 
@@ -186,9 +199,11 @@ Route::middleware('admin.jwt')->prefix('admin')->group(function() {
 
     // Business inquiries listing
     Route::get('/business-inquiries', [BusinessInquiryController::class, 'index']);
+    Route::get('/business-inquiries/recent', [BusinessInquiryController::class, 'recent']);
 
     // Dealer applications listing
     Route::get('/dealer-applications', [DealerApplicationController::class, 'index']);
+    Route::get('/dealer-applications/recent', [DealerApplicationController::class, 'recent']);
 });
 
 

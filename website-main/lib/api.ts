@@ -16,7 +16,8 @@ const resolveApiBase = () => {
   // to the real backend if configured. This works both in dev and in previews.
   const proxyBase = '/api';
 
-  const fallback = 'http://127.0.0.1:8000/api';
+  // Never fallback to localhost in production; use production API if env is not set
+  const fallback = 'https://api.oneelectronics.com.bd/api';
   const raw = envBase || proxyBase || fallback;
 
   // Normalize: trim trailing slashes and ensure a single /api suffix

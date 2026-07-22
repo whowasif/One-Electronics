@@ -6,6 +6,10 @@ export const apiSlice = createApi({
   baseQuery: fetchBaseQuery({
     baseUrl: process.env.NEXT_PUBLIC_API_BASE_URL,
     prepareHeaders: async (headers, { getState, endpoint }) => {
+      // Make Laravel treat requests as API (prevents 302 redirects to HTML pages)
+      // Do not set Content-Type globally (would break FormData uploads)
+      headers.set("Accept", "application/json");
+      headers.set("X-Requested-With", "XMLHttpRequest");
       try {
         const userInfo = Cookies.get("admin");
         if (userInfo) {

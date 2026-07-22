@@ -39,4 +39,17 @@ class DealerApplicationController extends BaseController
             'message' => 'Dealer application saved',
         ], 201);
     }
+
+    public function recent()
+    {
+        $applications = DealerApplication::query()
+            ->orderByDesc('created_at')
+            ->limit(10)
+            ->get();
+        
+        return response()->json([
+            'success' => true,
+            'data' => $applications
+        ]);
+    }
 }

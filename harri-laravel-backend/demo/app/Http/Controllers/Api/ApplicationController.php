@@ -40,4 +40,17 @@ class ApplicationController extends BaseController
         $app->delete();
         return response()->json(['success'=>true,'message'=>'Application deleted']);
     }
+
+    public function recent()
+    {
+        $applications = Application::query()
+            ->orderByDesc('id')
+            ->limit(10)
+            ->get();
+        
+        return response()->json([
+            'success' => true,
+            'data' => $applications
+        ]);
+    }
 }

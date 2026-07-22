@@ -1,8 +1,8 @@
-import { useEffect } from "react";
+"use client";
+
 import Loading from "../common/loading";
 import useAuthCheck from "@/hooks/use-auth-check";
-import { useRouter, redirect } from "next/navigation";
-import Cookies from "js-cookie";
+import { useRouter } from "next/navigation";
 
 const AuthCom = ({ children }: { children: React.ReactNode }) => {
   const { authChecked, user } = useAuthCheck();

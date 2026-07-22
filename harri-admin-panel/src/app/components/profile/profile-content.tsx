@@ -18,6 +18,7 @@ const ProfileContent = ({ pendingFile, clearPending, updateProfile }: IPropType)
   const { user } = useSelector((state: RootState) => state.auth);
   const [adminRole, setAdminRole] = useState<string>(user?.role || "");
   const [saving, setSaving] = useState(false);
+  const isSuperAdmin = (user?.role || "") === "superadmin";
 
   // react hook form
   const {
@@ -60,8 +61,11 @@ const ProfileContent = ({ pendingFile, clearPending, updateProfile }: IPropType)
         email: formData.email,
         phone: formData.phone,
         username: formData.username,
-        role: adminRole,
       };
+
+      if (isSuperAdmin) {
+        payload.role = adminRole;
+      }
 
       const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || "";
       // If a new profile image is selected, delete previous (if any) and upload new
@@ -215,6 +219,7 @@ const ProfileContent = ({ pendingFile, clearPending, updateProfile }: IPropType)
                     handleChange={handleChange} 
                     setRole={setAdminRole} 
                     default_value={adminRole}
+                    disabled={!isSuperAdmin}
                   />
                 </div>
               </div>

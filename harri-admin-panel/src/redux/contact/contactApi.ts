@@ -19,6 +19,7 @@ interface IContactInfo {
   fb?: string;
   youtube?: string;
   linkedin?: string;
+  whatsapp?: string;
 }
 
 interface IMessage {

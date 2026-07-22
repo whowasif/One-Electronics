@@ -103,7 +103,7 @@ const sidebar_menu: Array<ISidebarMenus> = [
   {
     id: 18,
     icon: Setting,
-    link: "http://localhost:3001",
+    link: "https://oneelectronics.com.bd",
     title: "Online store",
   },
   {

@@ -262,4 +262,17 @@ class OrderController extends BaseController
             'message' => 'Orders deleted successfully',
         ]);
     }
+
+    public function recent()
+    {
+        $orders = Order::query()
+            ->orderByDesc('created_at')
+            ->limit(10)
+            ->get();
+        
+        return response()->json([
+            'success' => true,
+            'data' => $orders
+        ]);
+    }
 }

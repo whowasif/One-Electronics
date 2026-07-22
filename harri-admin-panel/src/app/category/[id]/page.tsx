@@ -2,6 +2,10 @@ import Breadcrumb from "@/app/components/breadcrumb/breadcrumb";
 import EditCategory from "@/app/components/category/edit-category";
 import Wrapper from "@/layout/wrapper";
 
+export async function generateStaticParams() {
+  return [{ id: '0' }];
+}
+
 const EditCategoryPage = ({ params }: { params: { id: string } }) => {
   return (
     <Wrapper>

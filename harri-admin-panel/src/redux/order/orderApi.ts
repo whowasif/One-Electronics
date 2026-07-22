@@ -17,7 +17,7 @@ export const authApi = apiSlice.injectEndpoints({
     getAdminDashboard: builder.query<AdminDashboardResponse, void>({
       query: () => `/dashboard`,
       providesTags: ["AdminDashboard"],
-      keepUnusedDataFor: 300,
+      keepUnusedDataFor: 60,  // Reduced cache time to get fresh data more often
     }),
     // legacy endpoints (still used by some components); to be removed
     getDashboardAmount: builder.query<IOrderAmounts, void>({

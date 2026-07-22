@@ -2,6 +2,7 @@
 import * as Yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import React, { useState } from "react";
+import ReCAPTCHA from "react-google-recaptcha";
 import { useForm } from "react-hook-form";
 import {useRouter} from 'next/navigation';
 import { notifyError, notifySuccess } from "@/utils/toast";
@@ -18,13 +19,26 @@ const schema = Yup.object().shape({
 const LoginForm = () => {
   const [loginAdmin, {data:loginData}] = useLoginAdminMutation();
   const router = useRouter();
+  const recaptchaSiteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || "";
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaError, setCaptchaError] = useState<string>("");
   // react hook form
   const {register,handleSubmit,formState: { errors },reset} = useForm({
     resolver: yupResolver(schema),
   });
   // onSubmit
   const onSubmit =async (data: { email: string; password: string }) => {
-    const res = await loginAdmin({ email: data.email, password: data.password });
+    if (recaptchaSiteKey && !captchaToken) {
+      setCaptchaError("Please complete the CAPTCHA.");
+      return;
+    }
+
+    setCaptchaError("");
+    const res = await loginAdmin({
+      email: data.email.trim(),
+      password: data.password.trim(),
+      captcha_token: captchaToken ?? undefined,
+    });
     if ("error" in res) {
       if ("data" in res.error) {
         const errorData = res.error.data as { message?: string };
@@ -36,6 +50,7 @@ const LoginForm = () => {
       notifySuccess("Login successfully");
       router.push('/dashboard')
       reset();
+      setCaptchaToken(null);
     }
   };
   return (
@@ -83,6 +98,21 @@ const LoginForm = () => {
           </Link>
         </div>
       </div>
+
+      {recaptchaSiteKey ? (
+        <div className="mb-5">
+          <ReCAPTCHA
+            sitekey={recaptchaSiteKey}
+            onChange={(token) => {
+              setCaptchaToken(token);
+              if (token) setCaptchaError("");
+            }}
+            onExpired={() => setCaptchaToken(null)}
+          />
+          {captchaError ? <ErrorMsg msg={captchaError} /> : null}
+        </div>
+      ) : null}
+
       <button type="submit" className="tp-btn h-[49px] w-full justify-center">
         Sign In
       </button>

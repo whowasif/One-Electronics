@@ -36,7 +36,7 @@ export default function CareerPage() {
           setError(res.error);
           return;
         }
-        const data = res.data?.data;
+        const data = (res.data as any)?.data;
         if (data) {
           setPosts(data.posts || []);
           setPositions(["All", ...(data.positions || [])]);

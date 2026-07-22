@@ -17,6 +17,7 @@ type EditValues = {
   brand_name?: string;
   type?: string;
   image?: string; // kept for backward compatibility
+  is_featured?: boolean;
 };
 
 const EditProductModern = ({ id }: { id: string }) => {
@@ -123,6 +124,7 @@ const EditProductModern = ({ id }: { id: string }) => {
         brand_name: p.brand?.name,
         type: p.type,
         image: image1,
+        is_featured: Boolean(p.is_featured ?? p.isFeatured ?? p.featured ?? false),
       });
       setPreview1(image1);
       setPreview2(image2);
@@ -329,6 +331,7 @@ const EditProductModern = ({ id }: { id: string }) => {
         image: preview1 ?? values.image,
         category: values.category_id ? { id: values.category_id } : undefined,
         brand: values.brand_name ? { name: values.brand_name } : undefined,
+        is_featured: values.is_featured === true,
       };
 
       // Attach dynamic category specs (template-driven)
@@ -970,6 +973,12 @@ const EditProductModern = ({ id }: { id: string }) => {
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Type</label>
             <input className="input w-full border-gray-300 focus:border-blue-500 focus:ring-blue-500" placeholder="Type" {...register('type')} />
+          </div>
+          <div className="flex items-center mt-6">
+            <label className="inline-flex items-center gap-2 text-sm text-gray-700">
+              <input type="checkbox" className="h-4 w-4" {...register('is_featured')} />
+              <span>Featured</span>
+            </label>
           </div>
           {/* Primary Image URL field removed as requested */}
         </div>

@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+vendor/
+
+# Build output
+.next/
+out/
+
+# Environment files
+.env
+.env.local
+.env.production
+
+# Archive/Deploy artifacts (not needed in repo)
+*.tar.gz
+*.tgz
+*.zip
+deploy-artifacts/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+
+# Laravel
+harri-laravel-backend/demo/storage/logs/*.log
+harri-laravel-backend/demo/bootstrap/cache/*.php
+
+# Temp/debug files
+debug-api.js
+live-api-products.json
+live-products.html

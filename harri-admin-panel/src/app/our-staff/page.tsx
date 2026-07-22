@@ -1,11 +1,12 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import Wrapper from "@/layout/wrapper";
+import SuperAdminGuard from "@/components/SuperAdminGuard";
 import { useGetAllStaffQuery, useAddStaffMutation, useUpdateStaffMutation, useDeleteStaffMutation } from "@/redux/auth/authApi";
 import { IAddStuff, IStuff } from "@/types/admin-type";
 
 const OurStaffPage = () => {
-  const { data: staffData, isLoading, isError, refetch } = useGetAllStaffQuery();
+  const { data: staffData, isLoading, isError, refetch } = useGetAllStaffQuery(undefined);
   const [addStaff, { isLoading: adding }] = useAddStaffMutation();
   const [updateStaff, { isLoading: updating }] = useUpdateStaffMutation();
   const [deleteStaff, { isLoading: deleting }] = useDeleteStaffMutation();
@@ -82,8 +83,9 @@ const OurStaffPage = () => {
   };
 
   return (
-    <Wrapper>
-      <div className="body-content px-8 py-8 bg-slate-100">
+    <SuperAdminGuard>
+      <Wrapper>
+        <div className="body-content px-8 py-8 bg-slate-100">
         <h2 className="text-2xl font-semibold mb-4">Manage Admin Users</h2>
         <div className="grid grid-cols-12 gap-6">
           <div className="col-span-12 lg:col-span-4">
@@ -171,8 +173,9 @@ const OurStaffPage = () => {
             </div>
           </div>
         </div>
-      </div>
-    </Wrapper>
+        </div>
+      </Wrapper>
+    </SuperAdminGuard>
   );
 };
 

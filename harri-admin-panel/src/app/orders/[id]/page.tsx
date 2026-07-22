@@ -1,6 +1,11 @@
 import Wrapper from "@/layout/wrapper";
 import OrderDetailsArea from "@/app/components/order-details/order-details-area";
 
+export async function generateStaticParams() {
+  // Static export can't generate pages at runtime. Prebuild a safe range.
+  return Array.from({ length: 50 }, (_, i) => ({ id: String(i + 1) }));
+}
+
 const OrderInvoicePage = ({ params }: { params: { id: string } }) => {
   return (
     <Wrapper>

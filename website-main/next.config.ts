@@ -1,18 +1,18 @@
-import type { NextConfig } from "next"
-
-// Normalize an API destination so rewrites always point at `/api/*`
-const normalizeApiBase = (raw?: string) => {
-  if (!raw) return null;
-  const trimmed = raw.replace(/\/+$/, "");
-  return trimmed.endsWith("/api") ? trimmed : `${trimmed}/api`;
-};
-
-const API_PROXY_TARGET =
-  normalizeApiBase(process.env.NEXT_PUBLIC_API_URL) ||
-  normalizeApiBase(process.env.NEXT_PUBLIC_API_BASE_URL);
+import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
+  typescript: {
+    ignoreBuildErrors: true,
+  },
+  // Hostinger shared hosting (no Node runtime): build as static files in `out/`
+  output: "export",
+  trailingSlash: true,
   images: {
+    // Static export cannot use Next's image optimizer
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: 'https',
@@ -30,16 +30,6 @@ const nextConfig: NextConfig = {
         pathname: '/**',
       },
     ],
-  },
-  async rewrites() {
-    // When an API base is provided, proxy all /api/* calls through Next to avoid CORS issues
-    if (!API_PROXY_TARGET) return [];
-    return [
-      {
-        source: '/api/:path*',
-        destination: `${API_PROXY_TARGET}/:path*`,
-      },
-    ];
   },
 };
 

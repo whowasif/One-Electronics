@@ -2,6 +2,10 @@ import Wrapper from "@/layout/wrapper";
 import Breadcrumb from "../../components/breadcrumb/breadcrumb";
 import OrderDetailsArea from "@/app/components/order-details/order-details-area";
 
+export async function generateStaticParams() {
+  return [{ id: '0' }];
+}
+
 const OrdersPage = ({ params }: { params: { id: string } }) => {
   return (
     <Wrapper>

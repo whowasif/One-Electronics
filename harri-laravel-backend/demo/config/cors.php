@@ -21,17 +21,21 @@ return [
 
     // Allow both primary frontend and admin panel origins.
     // Using explicit origins (no wildcard) because credentials are enabled.
-    
-'allowed_origins' => [
-    'http://127.0.0.1:3000',
-    'http://127.0.0.1:3001',
-    'http://127.0.0.1:3002',
-    'http://127.0.0.1:3005',
-    'http://localhost:3000',
-    'http://localhost:3001',
-    'http://localhost:3002',
-    'http://localhost:3005',
-],
+    'allowed_origins' => [
+        'https://oneelectronics.com.bd',
+        'https://www.oneelectronics.com.bd',
+        'https://admin.oneelectronics.com.bd',
+
+        // Local development
+        'http://127.0.0.1:3000',
+        'http://127.0.0.1:3001',
+        'http://127.0.0.1:3002',
+        'http://127.0.0.1:3005',
+        'http://localhost:3000',
+        'http://localhost:3001',
+        'http://localhost:3002',
+        'http://localhost:3005',
+    ],
 
     'allowed_origins_patterns' => [],
 

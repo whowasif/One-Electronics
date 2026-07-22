@@ -11,6 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // Skip creation if the table already exists to keep reruns idempotent
+        if (Schema::hasTable('order_items')) {
+            return;
+        }
+
         Schema::create('order_items', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('order_id');

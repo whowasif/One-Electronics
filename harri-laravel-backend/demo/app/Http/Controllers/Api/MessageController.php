@@ -112,4 +112,17 @@ class MessageController extends BaseController
             'message' => 'Message deleted successfully'
         ]);
     }
+
+    public function recent()
+    {
+        $messages = Message::query()
+            ->orderByDesc('created_at')
+            ->limit(10)
+            ->get();
+        
+        return response()->json([
+            'success' => true,
+            'data' => $messages
+        ]);
+    }
 }

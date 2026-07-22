@@ -14,14 +14,18 @@ export default function useAuthCheck() {
     const localAuth = Cookies.get('admin')
 
     if (localAuth) {
-      const auth = JSON.parse(localAuth);
-      if (auth?.accessToken && auth?.user) {
-        dispatch(
-          userLoggedIn({
-            accessToken: auth.accessToken,
-            user: auth.user,
-          })
-        );
+      try {
+        const auth = JSON.parse(localAuth);
+        if (auth?.accessToken && auth?.user) {
+          dispatch(
+            userLoggedIn({
+              accessToken: auth.accessToken,
+              user: auth.user,
+            })
+          );
+        }
+      } catch {
+        // ignore malformed cookie
       }
     }
     setAuthChecked(true);

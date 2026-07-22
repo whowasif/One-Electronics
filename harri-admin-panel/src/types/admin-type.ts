@@ -8,6 +8,7 @@ export interface IAdminRegisterAdd {
 export interface IAdminLoginAdd {
   email: string,
   password: string,
+  captcha_token?: string,
 }
 
 export interface IAdminLoginRes {

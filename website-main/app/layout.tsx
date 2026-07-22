@@ -1,6 +1,7 @@
 // app/layout.tsx
 import "./globals.css";
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Footer from "./components/Footer";
 import WhatsappChat from "./components/WhatsappChat";
 import { ReduxProvider } from "../lib/redux/provider";
@@ -27,7 +28,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="bg-white text-[#191919] antialiased w-full overflow-x-hidden">
         <ReduxProvider>
           <AnalyticsScripts />
-          <AnalyticsTracker />
+          <Suspense fallback={null}>
+            <AnalyticsTracker />
+          </Suspense>
           <div id="top" />
           {children}
           <WhatsappChat />

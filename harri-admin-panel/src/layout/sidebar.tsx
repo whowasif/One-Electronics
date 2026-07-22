@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useDispatch } from "react-redux";
 import { userLoggedOut } from "@/redux/auth/authSlice";
 import { useRouter } from "next/navigation";
+import Cookies from "js-cookie";
 
 // prop type
 type IProps = {
@@ -18,6 +19,22 @@ export default function Sidebar({sideMenu,setSideMenu}:IProps) {
   const [isDropdown, setIsDropDown] = useState<string>("");
   const dispatch = useDispatch();
   const router = useRouter();
+
+  let role: string | undefined;
+  try {
+    const raw = Cookies.get("admin");
+    if (raw) {
+      role = JSON.parse(raw)?.user?.role;
+    }
+  } catch {
+    role = undefined;
+  }
+
+  const visibleMenus = role === "superadmin"
+    ? sidebar_menu
+    : sidebar_menu.filter((m) => m.link !== "/our-staff");
+
+  const isExternalLink = (href: string) => /^https?:\/\//i.test(href);
 
   // handle active menu
   const handleMenuActive = (title: string) => {
@@ -55,25 +72,33 @@ export default function Sidebar({sideMenu,setSideMenu}:IProps) {
             </div>
             <div className="px-4 py-5">
               <ul>
-                {sidebar_menu.map((menu) => (
+                {visibleMenus.map((menu) => (
                   <li key={menu.id}>
-                    {!menu.subMenus && menu.title !== 'Online store' && (
-                      <Link
-                        href={menu.link}
-                        onClick={() => handleMenuActive(menu.title)}
-                        className={`group rounded-md relative text-black text-lg font-medium inline-flex items-center w-full transition-colors ease-in-out duration-300 px-5 py-[9px] mb-2 hover:bg-gray sidebar-link-active`}
-                      >
-                        <span className="inline-block mr-[10px] text-xl">
-                          <menu.icon />
-                        </span>
-                        {menu.title}
-
-                        {menu.subMenus && (
-                          <span className="absolute right-4 top-[52%] transition-transform duration-300 origin-center w-4 h-4">
-                            <DownArrow />
+                    {!menu.subMenus && (
+                      isExternalLink(menu.link) ? (
+                        <a
+                          href={menu.link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={`group cursor-pointer rounded-md relative text-black text-lg font-medium inline-flex items-center w-full transition-colors ease-in-out duration-300 px-5 py-[9px] mb-2 hover:bg-gray sidebar-link-active`}
+                        >
+                          <span className="inline-block mr-[10px] text-xl">
+                            <menu.icon />
                           </span>
-                        )}
-                      </Link>
+                          {menu.title}
+                        </a>
+                      ) : (
+                        <Link
+                          href={menu.link}
+                          onClick={() => handleMenuActive(menu.title)}
+                          className={`group rounded-md relative text-black text-lg font-medium inline-flex items-center w-full transition-colors ease-in-out duration-300 px-5 py-[9px] mb-2 hover:bg-gray sidebar-link-active`}
+                        >
+                          <span className="inline-block mr-[10px] text-xl">
+                            <menu.icon />
+                          </span>
+                          {menu.title}
+                        </Link>
+                      )
                     )}
                     {menu.subMenus && (
                       <a
@@ -92,20 +117,6 @@ export default function Sidebar({sideMenu,setSideMenu}:IProps) {
                         )}
                       </a>
                     )}
-                    {menu.title === 'Online store' && (
-                      <a
-                        href="http://localhost:3001"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={`group cursor-pointer rounded-md relative text-black text-lg font-medium inline-flex items-center w-full transition-colors ease-in-out duration-300 px-5 py-[9px] mb-2 hover:bg-gray sidebar-link-active`}
-                      >
-                        <span className="inline-block mr-[10px] text-xl">
-                          <menu.icon />
-                        </span>
-                        {menu.title}
-                      </a>
-                    )}
-
                     {menu.subMenus && (
                       <ul
                         className={`pl-[42px] pr-[20px] pb-3 ${isDropdown === menu.title ? "block" : "hidden"}`}

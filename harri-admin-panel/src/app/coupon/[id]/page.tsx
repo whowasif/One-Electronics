@@ -2,6 +2,10 @@ import Wrapper from "@/layout/wrapper";
 import Breadcrumb from "../../components/breadcrumb/breadcrumb";
 import CouponEditArea from "@/app/components/coupon/coupon-edit-area";
 
+export async function generateStaticParams() {
+  return [{ id: '0' }];
+}
+
 const CouponDynamicPage = ({ params }: { params: { id: string } }) => {
   return (
     <Wrapper>

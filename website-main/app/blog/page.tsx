@@ -39,20 +39,20 @@ export default function BlogPage() {
         
         // Fetch blog types
         const typesRes = await api.getBlogTypes();
-        if (typesRes.data?.success) {
-          setBlogTypes(["All", ...(typesRes.data.data || [])]);
+        if ((typesRes.data as any)?.success) {
+          setBlogTypes(["All", ...((typesRes.data as any).data || [])]);
         }
         
         // Fetch all blogs
         const blogsRes = await api.getBlogPosts();
-        if (blogsRes.data?.success) {
-          setAllPosts(blogsRes.data.data || []);
+        if ((blogsRes.data as any)?.success) {
+          setAllPosts((blogsRes.data as any).data || []);
         }
         
         // Fetch featured blogs
         const featuredRes = await api.getFeaturedBlogs();
-        if (featuredRes.data?.success) {
-          setFeaturedPosts(featuredRes.data.data || []);
+        if ((featuredRes.data as any)?.success) {
+          setFeaturedPosts((featuredRes.data as any).data || []);
         }
         
       } catch (e) {

@@ -39,4 +39,17 @@ class BusinessInquiryController extends BaseController
             'message' => 'Business inquiry saved',
         ], 201);
     }
+
+    public function recent()
+    {
+        $inquiries = BusinessInquiry::query()
+            ->orderByDesc('created_at')
+            ->limit(10)
+            ->get();
+        
+        return response()->json([
+            'success' => true,
+            'data' => $inquiries
+        ]);
+    }
 }

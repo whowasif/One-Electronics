@@ -8,10 +8,11 @@ type IPropType = {
   handleChange: (value: string | number | undefined) => void;
   default_value?:string;
   setRole?:React.Dispatch<React.SetStateAction<string>>;
+  disabled?: boolean;
 }
 
 type RoleOption = { value: string | number; label: string };
-const AdminRole = ({handleChange,default_value,setRole}:IPropType) => {
+const AdminRole = ({handleChange,default_value,setRole,disabled}:IPropType) => {
   useEffect(() => {
     if(default_value && setRole){
       setRole(default_value)
@@ -20,6 +21,7 @@ const AdminRole = ({handleChange,default_value,setRole}:IPropType) => {
   return (
     <ReactSelect
     onChange={(value: SingleValue<RoleOption>) => handleChange(value?.value)}
+    isDisabled={disabled}
     defaultValue={
       default_value
         ? {
@@ -32,10 +34,9 @@ const AdminRole = ({handleChange,default_value,setRole}:IPropType) => {
           }
     }
     options={[
-      { value: "Admin", label: "Admin" },
-      { value: "Super Admin", label: "Super Admin" },
-      { value: "Manager", label: "Manager" },
-      { value: "CEO", label: "CEO" },
+      { value: "admin", label: "admin" },
+      { value: "superadmin", label: "superadmin" },
+      { value: "moderate", label: "moderate" },
     ]}
   />
   );

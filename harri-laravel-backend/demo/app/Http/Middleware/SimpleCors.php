@@ -12,8 +12,17 @@ class SimpleCors
     {
         $origin = $request->headers->get('Origin') ?: '';
 
-        // Allow-list of dev origins
-        $allowedOrigins = [
+        $allowedOrigins = array_values(array_filter([
+            // Env-configured origins
+            env('FRONTEND_URL'),
+            env('ADMIN_PANEL_URL'),
+
+            // Production domains
+            'https://oneelectronics.com.bd',
+            'https://www.oneelectronics.com.bd',
+            'https://admin.oneelectronics.com.bd',
+
+            // Dev origins
             'http://127.0.0.1:3000',
             'http://127.0.0.1:3001',
             'http://127.0.0.1:3002',
@@ -22,9 +31,11 @@ class SimpleCors
             'http://localhost:3001',
             'http://localhost:3002',
             'http://localhost:3005',
-        ];
+        ], fn ($value) => is_string($value) && trim($value) !== ''));
 
-        $allowOriginHeader = in_array($origin, $allowedOrigins, true) ? $origin : 'http://127.0.0.1:3000';
+        $allowOriginHeader = in_array($origin, $allowedOrigins, true)
+            ? $origin
+            : ($allowedOrigins[0] ?? 'https://oneelectronics.com.bd');
 
         if ($request->getMethod() === 'OPTIONS') {
             return response('', 204)

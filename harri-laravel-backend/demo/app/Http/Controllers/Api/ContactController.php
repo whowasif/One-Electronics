@@ -19,13 +19,7 @@ class ContactController extends BaseController
     {
         $contact = Contact::query()->orderByDesc('id')->first();
         
-        if (!$contact) {
-            return response()->json([
-                'success' => false,
-                'message' => 'No contact information found'
-            ], 404);
-        }
-
+        // Return 200 with null data if no contact info exists; don't 404
         return response()->json([
             'success' => true,
             'data' => $contact
@@ -87,17 +81,41 @@ class ContactController extends BaseController
      */
     public function upsert(Request $request)
     {
+        // Admin forms often submit empty strings for optional fields.
+        // Normalize those to null so `nullable|url` etc. doesn't fail.
+        $nullableFields = [
+            'head_quarter',
+            'factory',
+            'emails',
+            'phones',
+            'business_hours',
+            'address_coordinate',
+            'insta',
+            'fb',
+            'youtube',
+            'linkedin',
+            'whatsapp',
+        ];
+
+        foreach ($nullableFields as $field) {
+            if ($request->has($field) && $request->input($field) === '') {
+                $request->merge([$field => null]);
+            }
+        }
+
         $data = $request->validate([
             'head_quarter' => 'nullable|string|max:500',
             'factory' => 'nullable|string|max:500',
             'emails' => 'nullable|string|max:500',
             'phones' => 'nullable|string|max:500',
-            'business_hours' => 'nullable|string|max:1000',
-            'address_coordinate' => 'nullable|string|max:255',
+            'business_hours' => 'nullable|string|max:5000',
+            'address_coordinate' => 'nullable|string|max:5000',
             'insta' => 'nullable|url|max:255',
             'fb' => 'nullable|url|max:255',
             'youtube' => 'nullable|url|max:255',
             'linkedin' => 'nullable|url|max:255',
+            // WhatsApp can be either a phone number (+8801...) or a wa.me / WhatsApp URL.
+            'whatsapp' => 'nullable|string|max:255',
         ]);
         
         $contact = Contact::query()->orderByDesc('id')->first();

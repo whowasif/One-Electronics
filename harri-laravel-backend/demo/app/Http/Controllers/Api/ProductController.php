@@ -508,7 +508,9 @@ class ProductController extends BaseController
                     $specs[$k] = $v;
                 }
                 // Keep a raw copy for diagnostics/back-compat
-                $specs['specs_raw'] = $data['specs'];
+                if (array_key_exists('specs', $data)) {
+                    $specs['specs_raw'] = $data['specs'];
+                }
             }
             // Normalize incoming features
             $featuresVal = null;

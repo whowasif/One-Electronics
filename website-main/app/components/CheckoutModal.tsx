@@ -93,7 +93,10 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
       
       console.log('[CheckoutModal] Submitting order:', orderData);
       
-      const response = await fetch('http://localhost:8000/api/orders', {
+      // Use production API endpoint from environment, never hardcoded localhost
+      const apiBase = (process.env.NEXT_PUBLIC_API_BASE_URL || 'https://api.oneelectronics.com.bd/api').replace(/\/+$/, '');
+      
+      const response = await fetch(`${apiBase}/orders`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -147,9 +150,9 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
             transition={{ type: "tween", duration: 0.2 }}
-            className="fixed inset-0 z-[110] flex items-center justify-center p-4 overflow-y-auto"
+            className="fixed inset-0 z-[110] flex items-start justify-center p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] overflow-y-auto"
           >
-            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl my-8">
+            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl my-0 max-h-[100svh] overflow-hidden flex flex-col">
               {/* Header */}
               <div className="flex items-center justify-between p-6 border-b border-neutral-200">
                 <h2 className="text-2xl font-semibold">Checkout</h2>
@@ -165,7 +168,7 @@ export default function CheckoutModal({ open, onClose }: CheckoutModalProps) {
               </div>
 
               <form onSubmit={handleSubmit}>
-                <div className="p-6 grid md:grid-cols-2 gap-8">
+                <div className="p-6 grid md:grid-cols-2 gap-8 max-h-[calc(100svh-12rem)] overflow-y-auto">
                   {/* Left: Form */}
                   <div className="space-y-6">
                     <h3 className="text-lg font-semibold">Shipping Information</h3>

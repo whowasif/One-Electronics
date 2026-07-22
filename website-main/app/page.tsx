@@ -113,7 +113,7 @@ export default function Home() {
   return (
     <main className={`${jakarta.className} w-full min-w-0 text-[#191919] bg-white overflow-x-hidden`}>
       {/* ================= HERO ================= */}
-      <section id="top" className="relative overflow-hidden w-full">
+      <section id="top" className="relative overflow-hidden w-full min-h-screen flex items-stretch">
         <div className="absolute inset-0">
           {HERO_SLIDES.map((s, i) => (
             <div key={i} className="absolute inset-0 transition-opacity duration-700" style={{ opacity: i === idx ? 1 : 0 }}>
@@ -127,7 +127,7 @@ export default function Home() {
         <MagnetLines />
         <SiteNav />
 
-        <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-24 pb-28 sm:pt-28 sm:pb-32 md:pt-36 md:pb-44">
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 py-20 sm:py-24 md:py-28 flex flex-col justify-center min-h-screen">
           <h1 className={`${fraunces.className} leading-[0.9] text-[11vw] sm:text-[10vw] md:text-[9rem] tracking-tight drop-shadow-sm break-words`}>
             <span className="block">{HERO_SLIDES[idx].line1}</span>
             <span className="block italic">{HERO_SLIDES[idx].line2}</span>

@@ -4,8 +4,51 @@ import React,{useRef} from "react";
 import ErrorMsg from "../common/error-msg";
 import { useGetSingleOrderQuery } from "@/redux/order/orderApi";
 import { Invoice } from "@/svg";
-import { useReactToPrint } from "react-to-print";
 import { notifyError } from "@/utils/toast";
+
+function printDomNode(node: HTMLElement | null, title: string) {
+  if (!node) return;
+
+  const iframe = document.createElement("iframe");
+  iframe.style.position = "fixed";
+  iframe.style.right = "0";
+  iframe.style.bottom = "0";
+  iframe.style.width = "0";
+  iframe.style.height = "0";
+  iframe.style.border = "0";
+  iframe.setAttribute("aria-hidden", "true");
+  document.body.appendChild(iframe);
+
+  const doc = iframe.contentWindow?.document;
+  if (!doc) {
+    document.body.removeChild(iframe);
+    return;
+  }
+
+  const styles = Array.from(
+    document.querySelectorAll('link[rel="stylesheet"], style')
+  )
+    .map((el) => (el as HTMLElement).outerHTML)
+    .join("\n");
+
+  doc.open();
+  doc.write(
+    `<!doctype html><html><head><meta charset="utf-8" /><title>${title}</title>${styles}</head><body></body></html>`
+  );
+  doc.close();
+
+  doc.body.appendChild(node.cloneNode(true));
+  iframe.contentWindow?.focus();
+  iframe.contentWindow?.print();
+
+  window.setTimeout(() => {
+    try {
+      document.body.removeChild(iframe);
+    } catch {
+      // ignore
+    }
+  }, 500);
+}
 
 const OrderDetailsArea = ({ id }: { id: string }) => {
   const { data: orderData, isLoading, isError } = useGetSingleOrderQuery(id);
@@ -192,14 +235,9 @@ const OrderDetailsArea = ({ id }: { id: string }) => {
     );
   }
 
-  const handlePrint = useReactToPrint({
-    content: () => printRef?.current,
-    documentTitle: "Receipt",
-  });
-
   const handlePrintReceipt = async () => {
     try {
-      handlePrint();
+      printDomNode(printRef.current, "Receipt");
     } catch (err) {
       console.log("order by user id error", err);
       notifyError("Failed to print");

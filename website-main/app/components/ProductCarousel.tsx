@@ -153,7 +153,7 @@ function ProductCard({ p, onQuick, onAdd, onPreview }: { p: Product; onQuick: ()
       >
         <div className="relative aspect-[4/3] rounded-xl overflow-hidden bg-neutral-800 group">
           {p.id && primaryImg ? (
-            <Link href={`/products/${p.id}`} className="block h-full">
+            <Link href={`/products/${p.id}/`} className="block h-full">
               <div className="relative h-full w-full">
                 <Image
                   src={primaryImg}

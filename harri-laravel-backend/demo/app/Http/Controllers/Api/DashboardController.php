@@ -20,29 +20,55 @@ class DashboardController extends Controller
             $completedStatuses = ['paid', 'completed', 'delivered'];
             $deliveredStatuses = ['delivered'];
 
+            // Be tolerant of legacy schemas
+            $orderDateColumn = Schema::hasColumn('orders', 'created_at')
+                ? 'created_at'
+                : (Schema::hasColumn('orders', 'order_date') ? 'order_date' : null);
+            $orderTotalColumn = Schema::hasColumn('orders', 'total')
+                ? 'total'
+                : (Schema::hasColumn('orders', 'total_amount') ? 'total_amount' : null);
+            $orderPaymentMethodColumn = Schema::hasColumn('orders', 'payment_method') ? 'payment_method' : null;
+            $orderEmailColumn = Schema::hasColumn('orders', 'email') ? 'email' : null;
+            $orderNameColumn = Schema::hasColumn('orders', 'name') ? 'name' : null;
+            $orderUserIdColumn = Schema::hasColumn('orders', 'user_id') ? 'user_id' : null;
+
             // Capture distinct statuses for diagnostics
             $distinctStatuses = DB::table('orders')->select('status')->groupBy('status')->pluck('status')->toArray();
 
             // Case-insensitive revenue calculations (some rows may have capitalized statuses)
             // totalRevenue = paid/completed/delivered (legacy)
             // deliveredRevenue = delivered only (requested as "Sales")
-            $totalRevenue = (float) DB::table('orders')
-                ->whereIn(DB::raw('LOWER(status)'), array_map('strtolower', $completedStatuses))
-                ->sum('total');
+            $totalRevenue = $orderTotalColumn
+                ? (float) DB::table('orders')
+                    ->whereIn(DB::raw('LOWER(TRIM(status))'), array_map('strtolower', $completedStatuses))
+                    ->sum($orderTotalColumn)
+                : 0.0;
 
-            $deliveredRevenue = (float) DB::table('orders')
-                ->whereIn(DB::raw('LOWER(status)'), array_map('strtolower', $deliveredStatuses))
-                ->sum('total');
+            $deliveredRevenue = $orderTotalColumn
+                ? (float) DB::table('orders')
+                    ->whereIn(DB::raw('LOWER(TRIM(status))'), array_map('strtolower', $deliveredStatuses))
+                    ->sum($orderTotalColumn)
+                : 0.0;
 
             $totalOrders = (int) DB::table('orders')->count();
 
             $pendingOrders = (int) DB::table('orders')
-                ->where('status', 'pending')
+                ->where(DB::raw('LOWER(TRIM(status))'), 'pending')
                 ->count();
 
-            $totalCustomers = (int) DB::table('orders')
-                ->distinct('email')
-                ->count('email');
+            if ($orderEmailColumn) {
+                $totalCustomers = (int) DB::table('orders')
+                    ->whereNotNull($orderEmailColumn)
+                    ->distinct($orderEmailColumn)
+                    ->count($orderEmailColumn);
+            } elseif ($orderUserIdColumn) {
+                $totalCustomers = (int) DB::table('orders')
+                    ->whereNotNull($orderUserIdColumn)
+                    ->distinct($orderUserIdColumn)
+                    ->count($orderUserIdColumn);
+            } else {
+                $totalCustomers = 0;
+            }
 
             // Catalog/inventory metrics
             $totalProducts = (int) DB::table('products')->count();
@@ -129,16 +155,20 @@ class DashboardController extends Controller
             // Charts - orders per day (last 30 days)
             // count = all orders per day
             // revenue = delivered-only revenue per day (requested "Sales")
-            $ordersPerDayRaw = DB::table('orders')
-                ->select([
-                    DB::raw('DATE(created_at) as date'),
-                    DB::raw('COUNT(*) as count'),
-                    DB::raw("SUM(CASE WHEN LOWER(status) = 'delivered' THEN total ELSE 0 END) as revenue")
-                ])
-                ->where('created_at', '>=', now()->subDays(30))
-                ->groupBy(DB::raw('DATE(created_at)'))
-                ->orderBy('date', 'asc')
-                ->get();
+            $ordersPerDayRaw = collect();
+            if ($orderDateColumn && $orderTotalColumn) {
+                $ordersPerDayRaw = DB::table('orders')
+                    ->select([
+                        DB::raw("DATE($orderDateColumn) as date"),
+                        DB::raw('COUNT(*) as count'),
+                        // Sales = paid/completed/delivered totals per day
+                        DB::raw("SUM(CASE WHEN LOWER(TRIM(status)) IN ('paid','completed','delivered') THEN $orderTotalColumn ELSE 0 END) as revenue"),
+                    ])
+                    ->where($orderDateColumn, '>=', now()->subDays(30))
+                    ->groupBy(DB::raw("DATE($orderDateColumn)"))
+                    ->orderBy('date', 'asc')
+                    ->get();
+            }
 
         // Normalize to include all last 30 days
         $days = collect();
@@ -155,16 +185,19 @@ class DashboardController extends Controller
             ];
         })->values();
 
-        $revenueByPaymentMethod = DB::table('orders')
-            ->select('payment_method', DB::raw('SUM(total) as revenue'))
-            ->whereIn(DB::raw('LOWER(status)'), array_map('strtolower', $deliveredStatuses))
-            ->groupBy('payment_method')
-            ->orderByDesc('revenue')
-            ->get()
-            ->map(fn($r) => [
-                'payment_method' => $r->payment_method,
-                'revenue' => (float) $r->revenue,
-            ]);
+        $revenueByPaymentMethod = collect();
+        if ($orderPaymentMethodColumn && $orderTotalColumn) {
+            $revenueByPaymentMethod = DB::table('orders')
+                ->select(DB::raw("$orderPaymentMethodColumn as payment_method"), DB::raw("SUM($orderTotalColumn) as revenue"))
+                ->whereIn(DB::raw('LOWER(TRIM(status))'), array_map('strtolower', $deliveredStatuses))
+                ->groupBy($orderPaymentMethodColumn)
+                ->orderByDesc('revenue')
+                ->get()
+                ->map(fn($r) => [
+                    'payment_method' => $r->payment_method,
+                    'revenue' => (float) $r->revenue,
+                ]);
+        }
 
         $ordersByStatus = DB::table('orders')
             ->select('status', DB::raw('COUNT(*) as count'))
@@ -177,19 +210,27 @@ class DashboardController extends Controller
 
         // Recent orders
         $recentOrders = DB::table('orders')
-            ->select('id', 'name', 'email', 'total', 'status', 'created_at', 'payment_method')
-            ->orderByDesc('created_at')
+            ->select([
+                'id',
+                $orderNameColumn ? DB::raw("$orderNameColumn as name") : DB::raw("'' as name"),
+                $orderEmailColumn ? DB::raw("$orderEmailColumn as email") : DB::raw("'' as email"),
+                $orderTotalColumn ? DB::raw("$orderTotalColumn as total") : DB::raw('0 as total'),
+                'status',
+                $orderDateColumn ? DB::raw("$orderDateColumn as created_at") : DB::raw('NULL as created_at'),
+                $orderPaymentMethodColumn ? DB::raw("$orderPaymentMethodColumn as payment_method") : DB::raw('NULL as payment_method'),
+            ])
+            ->when($orderDateColumn, fn($q) => $q->orderByDesc($orderDateColumn), fn($q) => $q->orderByDesc('id'))
             ->limit(10)
             ->get()
             ->map(function ($o) {
                 return [
                     '_id' => (string) $o->id,
-                    'name' => $o->name,
-                    'email' => $o->email,
-                    'totalAmount' => (float) $o->total,
-                    'status' => $o->status,
+                    'name' => (string) ($o->name ?? ''),
+                    'email' => (string) ($o->email ?? ''),
+                    'totalAmount' => (float) ($o->total ?? 0),
+                    'status' => (string) ($o->status ?? ''),
                     'createdAt' => $o->created_at,
-                    'invoice' => $o->id,
+                    'invoice' => (int) $o->id,
                     'paymentMethod' => $o->payment_method,
                 ];
             });
@@ -198,30 +239,37 @@ class DashboardController extends Controller
         $dbName = \DB::connection()->getDatabaseName();
         $orderCount = DB::table('orders')->count();
         $statusBreakdown = DB::table('orders')
-            ->select('status', DB::raw('COUNT(*) as count'), DB::raw('SUM(total) as sum_total'))
+            ->select('status', DB::raw('COUNT(*) as count'), $orderTotalColumn ? DB::raw("SUM($orderTotalColumn) as sum_total") : DB::raw('0 as sum_total'))
             ->groupBy('status')
             ->orderBy('count','desc')
             ->get();
-        $paymentBreakdown = DB::table('orders')
-            ->select('payment_method', DB::raw('COUNT(*) as count'), DB::raw('SUM(total) as sum_total'))
-            ->groupBy('payment_method')
-            ->orderBy('count','desc')
-            ->get();
-        $minDate = DB::table('orders')->min('created_at');
-        $maxDate = DB::table('orders')->max('created_at');
-        $recentSample = DB::table('orders')->orderByDesc('created_at')->limit(5)->get();
+        $paymentBreakdown = collect();
+        if ($orderPaymentMethodColumn && $orderTotalColumn) {
+            $paymentBreakdown = DB::table('orders')
+                ->select($orderPaymentMethodColumn, DB::raw('COUNT(*) as count'), DB::raw("SUM($orderTotalColumn) as sum_total"))
+                ->groupBy($orderPaymentMethodColumn)
+                ->orderBy('count','desc')
+                ->get();
+        }
+
+        $minDate = $orderDateColumn ? DB::table('orders')->min($orderDateColumn) : null;
+        $maxDate = $orderDateColumn ? DB::table('orders')->max($orderDateColumn) : null;
+        $recentSample = $orderDateColumn ? DB::table('orders')->orderByDesc($orderDateColumn)->limit(5)->get() : collect();
 
         // Raw per-day rows (without normalization)
-        $ordersPerDayRawLog = DB::table('orders')
-            ->select([
-                DB::raw('DATE(created_at) as date'),
-                DB::raw('COUNT(*) as count'),
-                DB::raw('SUM(total) as revenue')
-            ])
-            ->where('created_at', '>=', now()->subDays(30))
-            ->groupBy(DB::raw('DATE(created_at)'))
-            ->orderBy('date', 'asc')
-            ->get();
+        $ordersPerDayRawLog = collect();
+        if ($orderDateColumn && $orderTotalColumn) {
+            $ordersPerDayRawLog = DB::table('orders')
+                ->select([
+                    DB::raw("DATE($orderDateColumn) as date"),
+                    DB::raw('COUNT(*) as count'),
+                    DB::raw("SUM($orderTotalColumn) as revenue"),
+                ])
+                ->where($orderDateColumn, '>=', now()->subDays(30))
+                ->groupBy(DB::raw("DATE($orderDateColumn)"))
+                ->orderBy('date', 'asc')
+                ->get();
+        }
 
         $analytics = [
             'enabled' => Schema::hasTable('analytics_events'),

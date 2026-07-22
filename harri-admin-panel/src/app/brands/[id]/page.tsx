@@ -2,6 +2,10 @@ import EditBrand from "@/app/components/brand/edit-brand";
 import Breadcrumb from "../../components/breadcrumb/breadcrumb";
 import Wrapper from "@/layout/wrapper";
 
+export async function generateStaticParams() {
+  return [{ id: '0' }];
+}
+
 const BrandPage = ({ params }: { params: { id: string } }) => {
   return (
     <Wrapper>

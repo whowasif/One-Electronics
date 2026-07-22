@@ -3,6 +3,15 @@ import { apiSlice } from "@/redux/api/apiSlice";
 import { userLoggedIn } from "./authSlice";
 import { IAddStuff, IAdminGetRes, IAdminLoginAdd, IAdminLoginRes, IAdminRegisterAdd, IAdminRegisterRes, IAdminUpdate, IAdminUpdateRes, IStuff } from "@/types/admin-type";
 
+const toFormUrlEncoded = (data: Record<string, unknown>): string => {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(data)) {
+    if (value === undefined || value === null) continue;
+    params.set(key, String(value));
+  }
+  return params.toString();
+};
+
 export const authApi = apiSlice.injectEndpoints({
   overrideExisting: true,
   endpoints: (builder) => ({
@@ -11,7 +20,10 @@ export const authApi = apiSlice.injectEndpoints({
       query: (data) => ({
         url: "admin/register",
         method: "POST",
-        body: data,
+        body: toFormUrlEncoded(data as unknown as Record<string, unknown>),
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
       }),
 
       async onQueryStarted(arg, { queryFulfilled, dispatch }) {
@@ -43,7 +55,10 @@ export const authApi = apiSlice.injectEndpoints({
       query: (data) => ({
         url: "admin/login",
         method: "POST",
-        body: data,
+        body: toFormUrlEncoded(data as unknown as Record<string, unknown>),
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
       }),
 
       async onQueryStarted(arg, { queryFulfilled, dispatch }) {

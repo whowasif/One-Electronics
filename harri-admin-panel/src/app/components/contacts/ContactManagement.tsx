@@ -27,6 +27,7 @@ const ContactManagement = () => {
     fb: "",
     youtube: "",
     linkedin: "",
+    whatsapp: "",
   });
 
   // Load contact data into form when available
@@ -43,6 +44,7 @@ const ContactManagement = () => {
         fb: contact.fb || "",
         youtube: contact.youtube || "",
         linkedin: contact.linkedin || "",
+        whatsapp: contact.whatsapp || "",
       });
     } else if (!loadingContact && Object.keys(contact).length === 0) {
       // Initialize with empty arrays if no data
@@ -139,6 +141,7 @@ const ContactManagement = () => {
         fb: form.fb,
         youtube: form.youtube,
         linkedin: form.linkedin,
+        whatsapp: form.whatsapp,
       };
       
       await upsertContact(payload).unwrap();
@@ -467,8 +470,28 @@ const ContactManagement = () => {
                       className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     />
                   </div>
+
+                  {/* WhatsApp */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <div className="flex items-center gap-2">
+                        <svg className="w-4 h-4 text-green-600" fill="currentColor" viewBox="0 0 24 24">
+                          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.67-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.076 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421-7.403h-.004a9.87 9.87 0 00-5.031 1.378c-3.055 2.289-4.909 5.783-4.909 9.541 0 1.052.215 2.074.645 3.064L1.7 23.618l3.383-1.118c.928.519 1.969.757 3.029.757 5.348 0 9.703-4.354 9.703-9.701 0-2.593-.994-5.03-2.801-6.864-1.808-1.835-4.208-2.835-6.835-2.835z"/>
+                        </svg>
+                        WhatsApp
+                      </div>
+                    </label>
+                    <input
+                      type="text"
+                      value={form.whatsapp}
+                      onChange={(e) => setForm({ ...form, whatsapp: e.target.value })}
+                      placeholder="+1234567890 or https://wa.me/1234567890"
+                      className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    />
+                    <p className="mt-1 text-xs text-gray-500">Enter phone number with country code (e.g., +1234567890) or WhatsApp link</p>
+                  </div>
                 </div>
-                <p className="text-xs text-gray-500">Enter complete URLs including https://</p>
+                <p className="text-xs text-gray-500">Enter complete URLs including https:// for social media links</p>
               </div>
 
               {/* Submit Button */}

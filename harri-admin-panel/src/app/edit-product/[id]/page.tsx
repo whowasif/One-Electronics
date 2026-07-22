@@ -2,6 +2,12 @@ import Wrapper from "@/layout/wrapper";
 import Breadcrumb from "@/app/components/breadcrumb/breadcrumb";
 import EditProductModern from "@/app/components/products/edit-product/edit-product-modern";
 
+export async function generateStaticParams() {
+  // Static export can't SSR dynamic routes; generate a safe fallback range
+  // so deep links like /edit-product/1 don't 404.
+  return Array.from({ length: 50 }, (_, i) => ({ id: String(i + 1) }));
+}
+
 const EditProduct = ({ params }: { params: { id: string } }) => {
   return (
     <Wrapper>

@@ -51,12 +51,20 @@ const Icon = {
       <path d="M4.98 3.5A2.5 2.5 0 107.5 6 2.5 2.5 0 004.98 3.5zM4 8h3v12H4zm7 0h2.9v1.7h.1a3.2 3.2 0 012.9-1.6c3.1 0 3.7 2 3.7 4.6V20h-3v-5c0-1.2 0-2.7-1.7-2.7s-2 1.3-2 2.6V20h-3z"/>
     </svg>
   ),
+  WA: () => (
+    <svg viewBox="0 0 24 24" className="fill-current w-7 h-7" aria-hidden>
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.67-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.076 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421-7.403h-.004a9.87 9.87 0 00-5.031 1.378c-3.055 2.289-4.909 5.783-4.909 9.541 0 1.052.215 2.074.645 3.064L1.7 23.618l3.383-1.118c.928.519 1.969.757 3.029.757 5.348 0 9.703-4.354 9.703-9.701 0-2.593-.994-5.03-2.801-6.864-1.808-1.835-4.208-2.835-6.835-2.835z"/>
+    </svg>
+  ),
 };
 
 function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   useEffect(() => {
     if (!open) return;
-    (document.querySelector("[data-first-focus]") as HTMLElement | null)?.focus();
+    const timer = setTimeout(() => {
+      (document.querySelector("[data-first-focus]") as HTMLElement | null)?.focus();
+    }, 100);
+    return () => clearTimeout(timer);
   }, [open]);
 
   const { contactInfo } = useContactInfo();
@@ -98,8 +106,8 @@ function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
       animate={{ x: open ? 0 : '-100%', opacity: open ? 1 : 0 }}
       transition={{ type: "tween", duration: 0.25 }}
       className="fixed inset-y-0 left-0 z-[60] w-[80vw] max-w-sm bg-neutral-900/95 text-white flex flex-col overflow-hidden"
-      aria-hidden={!open}
       style={{ pointerEvents: open ? "auto" : "none" }}
+      inert={!open ? "" : undefined}
     >
       <button data-first-focus onClick={onClose} aria-label="Close menu" className="flex-shrink-0 mb-6 h-9 w-9 grid place-items-center rounded-md bg-white/10 mx-6 mt-6">✕</button>
       
@@ -137,6 +145,12 @@ function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
             <a href={contactInfo.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="flex items-center gap-3 text-white hover:text-[#0A66C2]">
               <Icon.LI />
               <span className="text-sm">LinkedIn</span>
+            </a>
+          )}
+          {contactInfo?.whatsapp && (
+            <a href={contactInfo.whatsapp.startsWith('http') ? contactInfo.whatsapp : `https://wa.me/${contactInfo.whatsapp.replace(/[^0-9]/g, '')}`} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="flex items-center gap-3 text-white hover:text-[#25D366]">
+              <Icon.WA />
+              <span className="text-sm">WhatsApp</span>
             </a>
           )}
         </div>
@@ -187,6 +201,11 @@ export default function SiteNav() {
                 {contactInfo?.linkedin && (
                   <a href={contactInfo.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="text-black opacity-90 hover:opacity-100 transition-colors duration-150 hover:text-[#0A66C2]">
                     <Icon.LI />
+                  </a>
+                )}
+                {contactInfo?.whatsapp && (
+                  <a href={contactInfo.whatsapp.startsWith('http') ? contactInfo.whatsapp : `https://wa.me/${contactInfo.whatsapp.replace(/[^0-9]/g, '')}`} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="text-black opacity-90 hover:opacity-100 transition-colors duration-150 hover:text-[#25D366]">
+                    <Icon.WA />
                   </a>
                 )}
               </div>

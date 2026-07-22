@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { useRouter } from 'next/navigation';
 import Image from "next/image";
 import Reveal from "../components/Reveal";
 import type { Category } from "../hooks/useCategories";
@@ -25,8 +24,6 @@ export default function CategoryCards({ categories, selected, onSelect, loading 
     );
   }
 
-  const router = useRouter();
-
   return (
     // Responsive grid: 1 column mobile → 2 tablet → 3 desktop → 4 xl
     <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-1 lg:grid-cols-2 gap-8">
@@ -36,15 +33,13 @@ export default function CategoryCards({ categories, selected, onSelect, loading 
 
         return (
           <Reveal key={category.id} once={false} delay={delay} className="w-full">
-            <button
+            <a
               key={category.id}
-            onClick={() => {
-              router.push(`/products/category/${category.id}`);
-              onSelect?.(key);
-            }}
-            aria-label={`View ${category.name} products`}
-            className="group w-full rounded-2xl overflow-hidden shadow-md hover:shadow-2xl transition-transform duration-300 transform hover:-translate-y-2 focus:outline-none"
-          >
+              href={`/products/category/${category.id}/`}
+              onClick={() => onSelect?.(key)}
+              aria-label={`View ${category.name} products`}
+              className="group block w-full rounded-2xl overflow-hidden shadow-md hover:shadow-2xl transition-transform duration-300 transform hover:-translate-y-2 focus:outline-none"
+            >
             <div className="flex">
               {/* Left square: image area - width is half, height is set by padding trick to stay square */}
               <div className="w-1/2 bg-white flex items-center justify-center p-0">
@@ -84,7 +79,7 @@ export default function CategoryCards({ categories, selected, onSelect, loading 
                 </div>
               </div>
             </div>
-            </button>
+            </a>
           </Reveal>
         );
       })}

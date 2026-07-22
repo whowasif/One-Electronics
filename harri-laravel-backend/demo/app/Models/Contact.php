@@ -20,6 +20,7 @@ class Contact extends Model
         'fb',
         'youtube',
         'linkedin',
+        'whatsapp',
     ];
 
     public $timestamps = false;
